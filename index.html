@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doge Village - Doge Well Queue & Classic Ludo</title>
+  <title>Doge Village - 4-Tier Classic Ludo & Doge Well</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐕</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -31,7 +31,7 @@
       border: 2px solid #dda15e;
       border-radius: 14px;
       padding: 12px 14px;
-      max-width: 390px;
+      max-width: 400px;
       width: 100%;
       color: #fff;
       box-shadow: 0 8px 24px rgba(0,0,0,0.75);
@@ -231,16 +231,79 @@
       padding: 20px;
       border-radius: 16px;
       width: 95%;
-      max-width: 400px;
+      max-width: 420px;
       text-align: center;
       border: 2px solid #dda15e;
       color: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
     }
 
     .modal-content input {
       width: 100%; padding: 10px; margin: 8px 0;
       border: 2px solid #dda15e; border-radius: 8px;
       font-size: 13px; background: #fff; color: #000;
+    }
+
+    /* 4-TIER LUDO TABLE CARDS */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .tier-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid #dda15e;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .tier-card:hover {
+      transform: translateY(-2px);
+      background: rgba(241, 196, 15, 0.14);
+      border-color: #f1c40f;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .badge-bots { background: #16a085; color: #fff; }
+    .badge-real { background: #e74c3c; color: #fff; }
+
+    .tier-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #f1c40f;
+      margin-bottom: 3px;
+    }
+
+    .tier-entry {
+      font-size: 11px;
+      color: #ddd;
+      margin-bottom: 3px;
+    }
+
+    .tier-win {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #2ed573;
+      margin-bottom: 4px;
+    }
+
+    .tier-sub {
+      font-size: 9.5px;
+      color: #ffeaa7;
     }
 
     .human-check-box {
@@ -432,22 +495,22 @@
     <div id="welcomeScreen" class="welcome-banner-card">
       <h1>🐕 Welcome to Doge Village!</h1>
       <p>
-        Join the <b>Doge Well 10x FIFO Pool</b>, play <b>Classic Ludo</b>,
-        and earn DOGE rewards via the mini faucet or 1 DOGE loans.
+        Claim free <b>100 Doge Satoshi</b> from the faucet, play <b>4-Tier Classic Ludo</b>
+        up to <b>350k Satoshi</b> wins, or join the <b>Doge Well 10x Pool</b>.
       </p>
 
       <div class="welcome-features">
         <div class="feature-box">
+          <b>🪙 Free Faucet</b>
+          Solve captcha for 100 satoshi every 60s.
+        </div>
+        <div class="feature-box">
+          <b>🎲 4-Tier Ludo</b>
+          Win 3.5x on 100 to 100k satoshi tables!
+        </div>
+        <div class="feature-box">
           <b>🌊 Doge Well</b>
           1 DOGE FIFO queue for 10x pool payout.
-        </div>
-        <div class="feature-box">
-          <b>🎲 Classic Ludo</b>
-          0.00000100 DOGE entry matches.
-        </div>
-        <div class="feature-box">
-          <b>🪙 Faucet & Loan</b>
-          0.00000100 DOGE faucet or 1 DOGE loan.
         </div>
       </div>
 
@@ -486,10 +549,10 @@
       </div>
 
       <div class="btn-grid">
+        <button class="btn btn-ludo" id="playLudoBtn" onclick="openTierSelectModal()">🎲 Play Classic Ludo (Win up to 3.5x!)</button>
+        <button class="btn btn-faucet" id="faucetClaimBtn" onclick="openFaucetModal()">🪙 Claim Faucet (+100 DogeSatoshi)</button>
         <button class="btn btn-well" onclick="joinWellPool()">🏊 Join Doge Well (1 DOGE)</button>
-        <button class="btn btn-faucet" id="faucetClaimBtn" onclick="openFaucetModal()">🪙 Claim Faucet (+0.00000100 DOGE)</button>
         <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE Loan</button>
-        <button class="btn btn-ludo" id="playLudoBtn" onclick="startLudoMatch()">🎲 Play Classic Ludo (0.00000100 DOGE)</button>
         <button class="btn btn-repay" onclick="repayLoanManual()">💳 Repay Loan</button>
         <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw to FaucetPay</button>
         <button class="btn btn-logout" onclick="logoutUser()">🚪 Logout</button>
@@ -505,10 +568,11 @@
     <div id="waveBubble" class="wave-bubble">🌊 Doge Well mein 1 DOGE donate kro aur 10x jeeto! 🐕</div>
   </div>
 
+  <!-- AUTH MODAL -->
   <div id="authModal" class="modal">
     <div class="modal-content">
       <h3 style="color: #f39c12; margin-bottom: 6px;">🐕 Doge Village Login</h3>
-      <p style="font-size: 11px; color: #ccc; margin-bottom: 10px;">Earn via Faucet or take 1 DOGE Loan when balance &lt; 1.</p>
+      <p style="font-size: 11px; color: #ccc; margin-bottom: 10px;">Claim free 100 DogeSatoshi from Faucet &amp; play 4-Tier Ludo!</p>
       <input type="email" id="authEmail" placeholder="Enter your email">
       <input type="password" id="authPassword" placeholder="Enter password (min 6 chars)">
       <button class="btn btn-ludo" style="margin-top: 6px;" onclick="loginUser()">Login</button>
@@ -517,11 +581,58 @@
     </div>
   </div>
 
+  <!-- 4-TIER LUDO TABLE SELECTION MODAL -->
+  <div id="tierModal" class="modal">
+    <div class="modal-content" style="max-width: 460px;">
+      <h3 style="color: #f1c40f; margin-bottom: 4px;">🎲 Choose Your Ludo Table</h3>
+      <p style="font-size: 11.5px; color: #f5ebd6;">
+        Select a table tier below. Higher tiers are <b>100% Real Players Only</b>!
+      </p>
+
+      <div class="tier-grid">
+        <div class="tier-card" onclick="selectLudoTier(1)">
+          <span class="tier-badge badge-bots">Real + Bots</span>
+          <div class="tier-title">🥉 Option 1: Starter</div>
+          <div class="tier-entry">Entry: <b>100</b> Satoshi<br>(0.00000100 DOGE)</div>
+          <div class="tier-win">🏆 Win: 350 Satoshi</div>
+          <div class="tier-sub">30s wait = 350 | Bots now = 200</div>
+        </div>
+
+        <div class="tier-card" onclick="selectLudoTier(2)">
+          <span class="tier-badge badge-real">Only Real Players</span>
+          <div class="tier-title">🥈 Option 2: Bronze</div>
+          <div class="tier-entry">Entry: <b>1,000</b> Satoshi<br>(0.00001000 DOGE)</div>
+          <div class="tier-win">🏆 Win: 3,500 Satoshi</div>
+          <div class="tier-sub">No Bots • 4 Real Players</div>
+        </div>
+
+        <div class="tier-card" onclick="selectLudoTier(3)">
+          <span class="tier-badge badge-real">Only Real Players</span>
+          <div class="tier-title">🥇 Option 3: Silver</div>
+          <div class="tier-entry">Entry: <b>10k</b> Satoshi<br>(0.00010000 DOGE)</div>
+          <div class="tier-win">🏆 Win: 35k Satoshi</div>
+          <div class="tier-sub">No Bots • 4 Real Players</div>
+        </div>
+
+        <div class="tier-card" onclick="selectLudoTier(4)">
+          <span class="tier-badge badge-real">Only Real Players</span>
+          <div class="tier-title">👑 Option 4: Gold</div>
+          <div class="tier-entry">Entry: <b>100k</b> Satoshi<br>(0.00100000 DOGE)</div>
+          <div class="tier-win">🏆 Win: 350k Satoshi</div>
+          <div class="tier-sub">No Bots • 4 Real Players</div>
+        </div>
+      </div>
+
+      <button class="btn" style="background: #c0392b;" onclick="closeTierSelectModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- FAUCET MODAL -->
   <div id="faucetModal" class="modal">
     <div class="modal-content" style="max-width: 380px;">
       <h3 style="color: #f1c40f; margin-bottom: 6px;">🪙 Instant Faucet Claim</h3>
       <p style="font-size: 12px; color: #f5ebd6;">
-        Complete human check, solve captcha &amp; watch short ad to claim <b style="color: #2ed573;">0.00000100 DOGE</b>!
+        Complete human check, solve captcha &amp; watch short ad to claim <b style="color: #2ed573;">100 DogeSatoshi (0.00000100 DOGE)</b>!
       </p>
 
       <label class="human-check-box" for="humanVerifyCheckbox">
@@ -531,7 +642,7 @@
 
       <div id="captchaBox" class="captcha-box">
         <div style="font-size: 12px; font-weight: bold; color: #f1c40f;">
-          🧩 Solve Captcha: <span id="captchaQuestion">2 + 3 = ?</span>
+          🧩 Solve Captcha: <span id="captchaQuestion">4 + 5 = ?</span>
         </div>
         <div class="captcha-row">
           <input type="number" id="captchaInput" placeholder="Answer" oninput="onCaptchaInputChange()">
@@ -557,34 +668,36 @@
     </div>
   </div>
 
+  <!-- MATCHMAKING LOBBY MODAL -->
   <div id="lobbyModal" class="modal">
-    <div class="modal-content" style="max-width: 400px;">
-      <h3 style="color: #f1c40f; margin-bottom: 6px;">🔎 Finding Real Players...</h3>
-      <p id="lobbyStatusText" style="font-size: 13px; color: #f5ebd6; margin: 8px 0;">
+    <div class="modal-content" style="max-width: 410px;">
+      <h3 id="lobbyModalTitle" style="color: #f1c40f; margin-bottom: 6px;">🔎 Finding Players...</h3>
+      <p id="lobbyStatusText" style="font-size: 12.5px; color: #f5ebd6; margin: 8px 0;">
         Checking active players in lobby...
       </p>
       <div style="font-size: 22px; font-weight: 900; color: #2ed573; margin: 8px 0;">
         ⏱️ <span id="lobbyCountdown">30</span>s
       </div>
-      <div style="font-size: 10.5px; color: #ffeaa7; margin-bottom: 8px;">
-        Full 30s wait = <b>0.00000350 DOGE</b> win | Skip with Bots = <b>0.00000200 DOGE</b> win
+      <div id="lobbyRuleNote" style="font-size: 10.5px; color: #ffeaa7; margin-bottom: 8px;">
+        Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win
       </div>
       <div id="lobbyPlayersList" style="font-size: 11px; color: #ccc; background: rgba(0,0,0,0.4); border: 1px solid #dda15e; border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: left;">
         Waiting for lobby data...
       </div>
-      <button id="startWithBotsNowBtn" class="btn btn-bots-now" style="margin-bottom: 6px;" onclick="startWithBotsNow()">🤖 Start Now With Bots (0.00000200 Win)</button>
-      <button class="btn" style="background: #c0392b;" onclick="cancelLobbyMatchmaking()">Cancel Matchmaking</button>
+      <button id="startWithBotsNowBtn" class="btn btn-bots-now" style="margin-bottom: 6px;" onclick="startWithBotsNow()">🤖 Start Now With Bots (200 Satoshi Win)</button>
+      <button class="btn" style="background: #c0392b;" onclick="cancelLobbyMatchmaking()">Cancel &amp; Refund Entry</button>
       <div class="modal-ad-banner" id="lobbyAdSlot"></div>
     </div>
   </div>
 
+  <!-- LUDO BOARD MODAL -->
   <div id="ludoModal" class="modal">
     <div class="ludo-modal-box">
       <canvas id="ludoCanvas" width="450" height="450"></canvas>
 
       <div class="ludo-controls">
         <div class="ludo-top-bar">
-          <h3 id="potRewardTitle" style="color: #f1c40f; font-size: 12.5px;">🏆 Win: 0.00000350 DOGE</h3>
+          <h3 id="potRewardTitle" style="color: #f1c40f; font-size: 12px;">🏆 Win: 0.00000350 DOGE</h3>
           <button id="modalSoundBtn" class="btn btn-sound" style="width:auto;" onclick="toggleSound()">🔊</button>
         </div>
         <div id="turnBanner" class="turn-banner" style="background: #e74c3c;">WAITING...</div>
@@ -603,13 +716,14 @@
         </div>
 
         <div style="font-size: 11px; color: #f1c40f;" id="actionHint">Wait for your turn</div>
-        <div class="ludo-status-log" id="ludoLog">Match started! Entry: 0.00000100 DOGE.</div>
+        <div class="ludo-status-log" id="ludoLog">Match started!</div>
         <button class="btn btn-leave" onclick="leaveGameDuringMatch()">🚪 Leave Game (Auto-Bot)</button>
         <div class="modal-ad-banner" id="gameplayAdSlot"></div>
       </div>
     </div>
   </div>
 
+  <!-- WITHDRAW MODAL -->
   <div id="withdrawModal" class="modal">
     <div class="modal-content">
       <h3 style="color: #f39c12; margin-bottom: 5px;">💸 FaucetPay Payout</h3>
@@ -629,13 +743,55 @@
     document.getElementById('faucetSmartlinkAnchor').href = SMARTLINK_URL;
 
     // ==========================================
-    // GAME ECONOMY CONSTANTS (DOGE SATOSHI)
+    // 4-TIER GAME ECONOMY CONFIGURATION
     // ==========================================
-    const ENTRY_FEE_DOGE = 0.00000100;
-    const FULL_WAIT_REWARD_DOGE = 0.00000350;
-    const SKIP_BOT_REWARD_DOGE = 0.00000200;
+    const LUDO_TIERS = {
+      1: {
+        id: 1,
+        name: 'Option 1: Starter (Real + Bots)',
+        entryFee: 0.00000100,
+        fullWin: 0.00000350,
+        botSkipWin: 0.00000200,
+        allowBots: true,
+        entryLabel: '100 Satoshi',
+        winLabel: '350 Satoshi'
+      },
+      2: {
+        id: 2,
+        name: 'Option 2: Bronze (Only Real Players)',
+        entryFee: 0.00001000,
+        fullWin: 0.00003500,
+        botSkipWin: 0.00003500,
+        allowBots: false,
+        entryLabel: '1,000 Satoshi',
+        winLabel: '3,500 Satoshi'
+      },
+      3: {
+        id: 3,
+        name: 'Option 3: Silver (Only Real Players)',
+        entryFee: 0.00010000,
+        fullWin: 0.00035000,
+        botSkipWin: 0.00035000,
+        allowBots: false,
+        entryLabel: '10k Satoshi',
+        winLabel: '35k Satoshi'
+      },
+      4: {
+        id: 4,
+        name: 'Option 4: Gold (Only Real Players)',
+        entryFee: 0.00100000,
+        fullWin: 0.00350000,
+        botSkipWin: 0.00350000,
+        allowBots: false,
+        entryLabel: '100k Satoshi',
+        winLabel: '350k Satoshi'
+      }
+    };
+
     const FAUCET_REWARD_DOGE = 0.00000100;
     const FAUCET_COOLDOWN_MS = 60000;
+
+    let selectedTier = 1;
 
     function createAdIframe() {
       const iframe = document.createElement('iframe');
@@ -917,14 +1073,27 @@
     }
 
     function generateNewCaptcha() {
-      const a = Math.floor(Math.random() * 8) + 1;
-      const b = Math.floor(Math.random() * 8) + 1;
-      expectedCaptchaAnswer = a + b;
+      const ops = ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a = Math.floor(Math.random() * 12) + 3;
+      let b = Math.floor(Math.random() * 9) + 2;
+
+      if (op === '-') {
+        if (b > a) [a, b] = [b, a];
+        expectedCaptchaAnswer = a - b;
+      } else if (op === '×') {
+        a = Math.floor(Math.random() * 7) + 2;
+        b = Math.floor(Math.random() * 7) + 2;
+        expectedCaptchaAnswer = a * b;
+      } else {
+        expectedCaptchaAnswer = a + b;
+      }
+
       captchaSolvedForSession = false;
       faucetAdReady = false;
       clearFaucetTimer();
 
-      document.getElementById('captchaQuestion').innerText = `${a} + ${b} = ?`;
+      document.getElementById('captchaQuestion').innerText = `${a} ${op} ${b} = ?`;
       const inputEl = document.getElementById('captchaInput');
       inputEl.value = '';
       inputEl.disabled = false;
@@ -1010,7 +1179,9 @@
 
     function onCaptchaInputChange() {
       if (captchaSolvedForSession) return;
-      const val = Number(document.getElementById('captchaInput').value);
+      const rawVal = document.getElementById('captchaInput').value.trim();
+      if (rawVal === '') return;
+      const val = Number(rawVal);
       const statusEl = document.getElementById('captchaStatus');
 
       if (val === expectedCaptchaAnswer) {
@@ -1021,7 +1192,7 @@
         startFaucetAdCountdown();
       } else {
         statusEl.style.color = '#ffeaa7';
-        statusEl.innerText = 'Enter the correct sum to start ad timer.';
+        statusEl.innerText = 'Enter the correct answer to start ad timer.';
       }
     }
 
@@ -1033,21 +1204,22 @@
 
       const collectBtn = document.getElementById('faucetCollectBtn');
       collectBtn.disabled = true;
-      faucetCooldownUntil = Date.now() + FAUCET_COOLDOWN_MS;
 
-      const { data, error } = await db.rpc('claim_faucet_reward', {
-        p_reward: FAUCET_REWARD_DOGE
-      });
+      const { data, error } = await db.rpc('claim_faucet_reward');
 
       closeFaucetModal();
 
       if (error || !data?.success) {
-        return alert("Faucet Error: " + (error?.message || data?.message || "Claim failed"));
+        if (data?.seconds_left) {
+          faucetCooldownUntil = Date.now() + (data.seconds_left * 1000);
+        }
+        return alert("Faucet Notice: " + (error?.message || data?.message || "Claim failed"));
       }
 
+      faucetCooldownUntil = Date.now() + FAUCET_COOLDOWN_MS;
       sfxMove(true);
       await loadPlayerWallet();
-      alert(`🪙 Faucet Claimed! +${FAUCET_REWARD_DOGE.toFixed(8)} DOGE added to your balance.`);
+      alert(`🪙 Faucet Claimed! +100 DogeSatoshi (${FAUCET_REWARD_DOGE.toFixed(8)} DOGE) added to your balance.`);
     }
 
     async function takeLoan() {
@@ -1102,8 +1274,35 @@
       closeWithdrawModal();
     }
 
+    // ==========================================
+    // 4-TIER SELECTION & MATCHMAKING LOBBY
+    // ==========================================
+    function openTierSelectModal() {
+      if (!currentUser) return openAuthFromWelcome();
+      document.getElementById('tierModal').style.display = 'flex';
+    }
+
+    function closeTierSelectModal() {
+      document.getElementById('tierModal').style.display = 'none';
+    }
+
+    async function selectLudoTier(tierId) {
+      if (!LUDO_TIERS[tierId]) return;
+      selectedTier = tierId;
+      closeTierSelectModal();
+      await startLudoMatch(tierId);
+    }
+
+    function getActiveTierConfig() {
+      return LUDO_TIERS[selectedTier] || LUDO_TIERS[1];
+    }
+
     function getActiveWinRewardDoge() {
-      return skippedTimerWithBots ? SKIP_BOT_REWARD_DOGE : FULL_WAIT_REWARD_DOGE;
+      const cfg = getActiveTierConfig();
+      if (cfg.allowBots && skippedTimerWithBots) {
+        return cfg.botSkipWin;
+      }
+      return cfg.fullWin;
     }
 
     function updateRewardHeaderText() {
@@ -1113,9 +1312,6 @@
       }
     }
 
-    // ==========================================
-    // 30-SEC REAL-USER MATCHMAKING + BOT FALLBACK
-    // ==========================================
     function clearLobbyTimers() {
       if (lobbyCountdownInterval) {
         clearInterval(lobbyCountdownInterval);
@@ -1127,12 +1323,24 @@
       }
     }
 
-    function cancelLobbyMatchmaking() {
+    async function cancelLobbyMatchmaking() {
+      const roomToCancel = activeRoomId;
       clearLobbyTimers();
       botFillInProgress = false;
       activeRoomId = null;
       unmountAdBanner('lobbyAdSlot');
       document.getElementById('lobbyModal').style.display = 'none';
+
+      if (roomToCancel) {
+        const { data: refRes } = await db.rpc('cancel_and_refund_ludo', {
+          p_room_id: roomToCancel
+        });
+        await loadPlayerWallet();
+        if (refRes && Number(refRes.refunded) > 0) {
+          alert(`↩️ Matchmaking cancelled. Entry fee (${Number(refRes.refunded).toFixed(8)} DOGE) refunded!`);
+        }
+      }
+
       const playBtn = document.getElementById('playLudoBtn');
       if (playBtn) playBtn.disabled = false;
     }
@@ -1150,6 +1358,8 @@
     }
 
     async function fillBotsAndEnterRoom(isSkipAction = false) {
+      const cfg = getActiveTierConfig();
+      if (!cfg.allowBots) return;
       if (botFillInProgress || !activeRoomId) return;
       botFillInProgress = true;
       if (isSkipAction) {
@@ -1162,8 +1372,8 @@
       if (countdownEl) countdownEl.innerText = "0";
       if (statusTextEl) {
         statusTextEl.innerText = isSkipAction
-          ? "Skipping timer & filling seats with bots (Win reward: 0.00000200 DOGE)..."
-          : "30s finished! Filling seats with bots (Full win reward: 0.00000350 DOGE)...";
+          ? "Skipping timer & filling seats with bots (Win reward: 200 Satoshi)..."
+          : "30s finished! Filling seats with bots (Full win reward: 350 Satoshi)...";
       }
 
       const { data: botRes, error: botErr } = await db.rpc('fill_bots_and_start', {
@@ -1172,7 +1382,7 @@
 
       if (botErr || !botRes?.success) {
         alert("Bot fill error: " + (botErr?.message || botRes?.message));
-        cancelLobbyMatchmaking();
+        await cancelLobbyMatchmaking();
         return;
       }
 
@@ -1190,13 +1400,16 @@
       await fillBotsAndEnterRoom(true);
     }
 
-    async function startLudoMatch() {
+    async function startLudoMatch(tierId = 1) {
       if (!currentUser) return openAuthFromWelcome();
+
+      const cfg = LUDO_TIERS[tierId] || LUDO_TIERS[1];
+      selectedTier = cfg.id;
 
       await loadPlayerWallet();
       const currentBal = Number(playerData.playable_balance);
-      if (currentBal < ENTRY_FEE_DOGE) {
-        return alert(`⚠️ Minimum entry fee is ${ENTRY_FEE_DOGE.toFixed(8)} DOGE!`);
+      if (currentBal < cfg.entryFee) {
+        return alert(`⚠️ Insufficient balance! ${cfg.name} requires ${cfg.entryLabel} (${cfg.entryFee.toFixed(8)} DOGE).`);
       }
 
       const playBtn = document.getElementById('playLudoBtn');
@@ -1204,7 +1417,10 @@
       botFillInProgress = false;
       skippedTimerWithBots = false;
 
-      const { data: roomData, error: roomError } = await db.rpc('join_or_create_room');
+      const { data: roomData, error: roomError } = await db.rpc('join_or_create_room', {
+        p_tier: cfg.id
+      });
+
       if (roomError || !roomData || !roomData.success) {
         if (playBtn) playBtn.disabled = false;
         return alert("Matchmaking Error: " + (roomError?.message || roomData?.message || "Could not join room"));
@@ -1212,10 +1428,10 @@
 
       activeRoomId = roomData.room_id;
 
-      // Deduct entry fee via SQL RPC pay_ludo_entry
+      // Deduct tier entry fee securely on server
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
         p_room_id: activeRoomId,
-        p_entry_fee: ENTRY_FEE_DOGE
+        p_tier: cfg.id
       });
 
       if (entryError || !entryData?.success) {
@@ -1225,10 +1441,7 @@
 
       await loadPlayerWallet();
 
-      playerStats.matches += 1;
-      savePlayerStats();
-
-      let secondsLeft = typeof roomData.seconds_left === 'number' ? roomData.seconds_left : 30;
+      let secondsLeft = typeof roomData.seconds_left === 'number' ? roomData.seconds_left : (cfg.allowBots ? 30 : 120);
 
       let { data: players } = await db
         .from('match_lobby')
@@ -1243,11 +1456,25 @@
 
       clearLobbyTimers();
       const lobbyModal = document.getElementById('lobbyModal');
+      const lobbyTitle = document.getElementById('lobbyModalTitle');
       const countdownEl = document.getElementById('lobbyCountdown');
       const statusTextEl = document.getElementById('lobbyStatusText');
+      const ruleNoteEl = document.getElementById('lobbyRuleNote');
+      const botsNowBtn = document.getElementById('startWithBotsNowBtn');
 
+      lobbyTitle.innerText = `🔎 ${cfg.name}`;
       countdownEl.innerText = secondsLeft;
-      statusTextEl.innerText = `Real players joined: ${roomData.player_count}/4. Waiting up to 30s for full 0.00000350 DOGE reward...`;
+
+      if (cfg.allowBots) {
+        statusTextEl.innerText = `Real players joined: ${roomData.player_count}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
+        ruleNoteEl.innerHTML = `Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
+        botsNowBtn.style.display = 'block';
+      } else {
+        statusTextEl.innerText = `Real players joined: ${roomData.player_count}/4. Waiting for 4 real players (No Bots on this table)...`;
+        ruleNoteEl.innerHTML = `Entry: <b>${cfg.entryLabel}</b> • Winner takes <b>${cfg.winLabel}</b> (100% Real Players)`;
+        botsNowBtn.style.display = 'none';
+      }
+
       renderLobbyPlayers(players);
       mountAdBanner('lobbyAdSlot');
       lobbyModal.style.display = 'flex';
@@ -1257,7 +1484,12 @@
         if (secondsLeft > 0) {
           countdownEl.innerText = secondsLeft;
         } else {
-          await fillBotsAndEnterRoom(false);
+          if (cfg.allowBots) {
+            await fillBotsAndEnterRoom(false);
+          } else {
+            await cancelLobbyMatchmaking();
+            alert("⏳ Not enough real players joined in time. Your entry fee has been refunded!");
+          }
         }
       }, 1000);
 
@@ -1400,7 +1632,7 @@
       if (!activeSeat || activeSeat.is_bot) return false;
       if (currentTurn === mySeatIndex) return false;
 
-      if (elapsedSec >= 8) {
+      if (elapsedSec >= 15) {
         const prevName = activeSeat.username || `Seat ${currentTurn + 1}`;
         seatsState = seatsState.map((s, idx) => idx === currentTurn ? {
           ...s,
@@ -1432,6 +1664,11 @@
       const playBtn = document.getElementById('playLudoBtn');
       if (playBtn) playBtn.disabled = false;
 
+      playerStats.matches += 1;
+      savePlayerStats();
+
+      const cfg = getActiveTierConfig();
+      const plannedReward = getActiveWinRewardDoge();
       updateRewardHeaderText();
 
       const desiredSeats = buildSeatsFromLobby(lobbyPlayers);
@@ -1451,6 +1688,10 @@
           .from('match_rooms')
           .upsert({
             room_id: roomId,
+            tier: cfg.id,
+            entry_fee: cfg.entryFee,
+            reward_amount: plannedReward,
+            reward_claimed: false,
             seats: desiredSeats,
             tokens: [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]],
             current_turn: 0,
@@ -1501,7 +1742,7 @@
       lastBannerText = "";
       lastHintText = "";
       lastTimerText = "";
-      document.getElementById('ludoLog').innerHTML = `Connected! Win reward: <b>${getActiveWinRewardDoge().toFixed(8)} DOGE</b>.`;
+      document.getElementById('ludoLog').innerHTML = `Connected (${cfg.name})! Win reward: <b>${plannedReward.toFixed(8)} DOGE</b>.`;
       mountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'flex';
 
@@ -1612,6 +1853,11 @@
       }
 
       if (row.status === 'finished') {
+        const winnerIdx = tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56));
+        if (winnerIdx >= 0 && !winHandledForRoom) {
+          handleMatchWin(winnerIdx);
+          return;
+        }
         ludoRunning = false;
         waitingForTokenClick = false;
         isRollingLocally = false;
@@ -2144,13 +2390,11 @@
       });
     }
 
-    async function creditWinnerBalance(prizeAmount, roomId) {
-      if (!currentUser) return;
-      const numericPrize = Number(prizeAmount);
+    async function creditWinnerBalance(roomId) {
+      if (!currentUser || !roomId) return null;
 
       const { data, error } = await db.rpc('claim_ludo_win', {
-        p_room_id: roomId,
-        p_reward: numericPrize
+        p_room_id: roomId
       });
 
       if (error || !data?.success) {
@@ -2158,6 +2402,7 @@
       }
 
       await loadPlayerWallet();
+      return data;
     }
 
     async function handleMatchWin(winnerSeatIdx) {
@@ -2178,10 +2423,11 @@
         playerStats.streak += 1;
         savePlayerStats();
 
-        await creditWinnerBalance(rewardToCredit, finishedRoomId);
+        const winRes = await creditWinnerBalance(finishedRoomId);
+        const creditedAmt = winRes?.reward ? Number(winRes.reward) : rewardToCredit;
         await cleanupFinishedRoom(finishedRoomId);
         unmountAdBanner('gameplayAdSlot');
-        alert(`🏆 Victory! +${rewardToCredit.toFixed(8)} DOGE credited! Balance: ${Number(playerData.playable_balance).toFixed(8)} DOGE`);
+        alert(`🏆 Victory! +${creditedAmt.toFixed(8)} DOGE credited! Balance: ${Number(playerData.playable_balance).toFixed(8)} DOGE`);
       } else {
         playerStats.streak = 0;
         savePlayerStats();
