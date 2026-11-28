@@ -159,13 +159,13 @@
 
     .homepage-ad-box {
       margin-top: 8px;
-      background: rgba(20, 10, 5, 0.95);
+      background: #1a120b;
       border: 1px dashed #dda15e;
       border-radius: 10px;
       padding: 4px;
       text-align: center;
       width: 100%;
-      height: 62px;
+      min-height: 74px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -174,13 +174,13 @@
 
     .modal-ad-banner {
       margin-top: 6px;
-      background: rgba(20, 10, 5, 0.95);
+      background: #1a120b;
       border: 1px dashed #dda15e;
       border-radius: 8px;
-      padding: 3px;
+      padding: 4px;
       text-align: center;
       width: 100%;
-      height: 58px;
+      min-height: 68px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -244,7 +244,6 @@
       font-size: 13px; background: #fff; color: #000;
     }
 
-    /* 4-TIER LUDO TABLE CARDS */
     .tier-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -281,30 +280,10 @@
     .badge-bots { background: #16a085; color: #fff; }
     .badge-real { background: #e74c3c; color: #fff; }
 
-    .tier-title {
-      font-size: 13px;
-      font-weight: 900;
-      color: #f1c40f;
-      margin-bottom: 3px;
-    }
-
-    .tier-entry {
-      font-size: 11px;
-      color: #ddd;
-      margin-bottom: 3px;
-    }
-
-    .tier-win {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #2ed573;
-      margin-bottom: 4px;
-    }
-
-    .tier-sub {
-      font-size: 9.5px;
-      color: #ffeaa7;
-    }
+    .tier-title { font-size: 13px; font-weight: 900; color: #f1c40f; margin-bottom: 3px; }
+    .tier-entry { font-size: 11px; color: #ddd; margin-bottom: 3px; }
+    .tier-win { font-size: 13.5px; font-weight: 900; color: #2ed573; margin-bottom: 4px; }
+    .tier-sub { font-size: 9.5px; color: #ffeaa7; }
 
     .human-check-box {
       display: flex;
@@ -359,15 +338,20 @@
 
     .smartlink-open-btn {
       display: inline-block;
-      margin-top: 10px;
-      padding: 10px 16px;
+      margin-top: 6px;
+      padding: 9px 16px;
       background: #f39c12;
       color: #111;
       font-weight: 800;
       font-size: 12px;
+      border: none;
       border-radius: 8px;
-      text-decoration: none;
+      cursor: pointer;
       box-shadow: 0 2px 0 rgba(0,0,0,0.4);
+    }
+    .smartlink-open-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .ludo-modal-box {
@@ -405,12 +389,7 @@
       text-align: center;
     }
 
-    .ludo-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
+    .ludo-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 
     .turn-banner {
       padding: 7px;
@@ -478,13 +457,7 @@
       line-height: 1.4;
     }
 
-    .player-legend {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: bold;
-    }
+    .player-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 11px; font-weight: bold; }
     .leg-item { padding: 5px 6px; border-radius: 6px; color: #fff; text-shadow: 1px 1px 1px #000; }
   </style>
 </head>
@@ -502,7 +475,7 @@
       <div class="welcome-features">
         <div class="feature-box">
           <b>🪙 Free Faucet</b>
-          Solve captcha for 100 satoshi every 60s.
+          Solve captcha &amp; watch 15s sponsor ad.
         </div>
         <div class="feature-box">
           <b>🎲 4-Tier Ludo</b>
@@ -559,8 +532,8 @@
       </div>
 
       <div class="homepage-ad-box" id="homeAdBox">
-        <iframe data-aa="2462584" src="//acceptable.a-ads.com/2462584/?size=Adaptive"
-          style="border:0; padding:0; width:100%; height:54px; overflow:hidden; display:block; margin:auto;"></iframe>
+        <iframe data-aa="2462584" src="https://acceptable.a-ads.com/2462584/?size=Adaptive"
+          style="border:0; padding:0; width:100%; height:64px; overflow:hidden; display:block; margin:auto;"></iframe>
       </div>
     </div>
 
@@ -629,10 +602,10 @@
 
   <!-- FAUCET MODAL -->
   <div id="faucetModal" class="modal">
-    <div class="modal-content" style="max-width: 380px;">
+    <div class="modal-content" style="max-width: 385px;">
       <h3 style="color: #f1c40f; margin-bottom: 6px;">🪙 Instant Faucet Claim</h3>
       <p style="font-size: 12px; color: #f5ebd6;">
-        Complete human check, solve captcha &amp; watch short ad to claim <b style="color: #2ed573;">100 DogeSatoshi (0.00000100 DOGE)</b>!
+        Solve captcha, open sponsor ad &amp; keep it open for <b style="color: #f1c40f;">15s</b> to earn <b style="color: #2ed573;">100 DogeSatoshi</b>!
       </p>
 
       <label class="human-check-box" for="humanVerifyCheckbox">
@@ -648,16 +621,19 @@
           <input type="number" id="captchaInput" placeholder="Answer" oninput="onCaptchaInputChange()">
           <button type="button" class="btn btn-sound" style="width: auto; padding: 7px 10px;" onclick="generateNewCaptcha()">↻</button>
         </div>
-        <div id="captchaStatus" class="captcha-status" style="color: #ccc;">Enter the answer to start ad timer.</div>
+        <div id="captchaStatus" class="captcha-status" style="color: #ccc;">Enter the answer first.</div>
       </div>
 
       <div id="faucetAdBox" style="background: #17120c; border: 1px dashed #dda15e; border-radius: 10px; padding: 10px; margin-bottom: 10px;">
         <div style="font-size: 12px; color: #ccc; margin-bottom: 6px;">
-          ⏳ Short Ad Timer: <b id="faucetTimer" style="color: #f1c40f; font-size: 15px;">10</b>s
+          ⏳ Sponsor Ad Timer: <b id="faucetTimer" style="color: #f1c40f; font-size: 15px;">15</b>s
         </div>
-        <a id="faucetSmartlinkAnchor" href="https://araplhn.org/4/877b87b546211fba747f1830dc8e1fab" target="_blank" rel="noopener noreferrer" class="smartlink-open-btn" style="margin-top: 2px;">
+        <div id="sponsorWatchStatus" style="font-size: 11px; color: #ffeaa7; margin-bottom: 6px;">
+          Solve captcha, then click Open Sponsor Ad to start 15s timer.
+        </div>
+        <button type="button" id="openSponsorAdBtn" class="smartlink-open-btn" disabled onclick="openAndTrackSponsorAd()">
           🚀 Open Sponsor Ad
-        </a>
+        </button>
         <div class="modal-ad-banner" id="faucetAdSlot" style="margin-top: 10px;"></div>
       </div>
 
@@ -739,12 +715,10 @@
     const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const SMARTLINK_URL = 'https://araplhn.org/4/877b87b546211fba747f1830dc8e1fab';
-    document.getElementById('faucetSmartlinkAnchor').href = SMARTLINK_URL;
+    // Replace this URL with your working sponsor/smartlink ad URL whenever needed
+    const SPONSOR_AD_URL = 'https://araplhn.org/4/877b87b546211fba747f1830dc8e1fab';
+    const SPONSOR_AD_SECONDS = 15;
 
-    // ==========================================
-    // 4-TIER GAME ECONOMY CONFIGURATION
-    // ==========================================
     const LUDO_TIERS = {
       1: {
         id: 1,
@@ -796,8 +770,8 @@
     function createAdIframe() {
       const iframe = document.createElement('iframe');
       iframe.setAttribute('data-aa', '2462584');
-      iframe.src = '//acceptable.a-ads.com/2462584/?size=Adaptive';
-      iframe.style.cssText = 'border:0; padding:0; width:100%; height:50px; overflow:hidden; display:block; margin:auto;';
+      iframe.src = 'https://acceptable.a-ads.com/2462584/?size=Adaptive';
+      iframe.style.cssText = 'border:0; padding:0; width:100%; height:64px; overflow:hidden; display:block; margin:auto;';
       return iframe;
     }
 
@@ -928,6 +902,8 @@
     let faucetAdReady = false;
     let expectedCaptchaAnswer = null;
     let captchaSolvedForSession = false;
+    let sponsorAdWindowRef = null;
+    let remainingSponsorSeconds = SPONSOR_AD_SECONDS;
 
     let lobbyCountdownInterval = null;
     let lobbyPollInterval = null;
@@ -1057,7 +1033,7 @@
     }
 
     // ==========================================
-    // INSTANT MINI FAUCET (HUMAN CHECK + CAPTCHA + SHORT AD)
+    // FAUCET (CAPTCHA + SPONSOR AD WINDOW MUST STAY OPEN 15s)
     // ==========================================
     function clearFaucetTimer() {
       if (faucetTimerInterval) {
@@ -1066,10 +1042,33 @@
       }
     }
 
+    function closeSponsorAdWindowIfOpen() {
+      try {
+        if (sponsorAdWindowRef && !sponsorAdWindowRef.closed) {
+          sponsorAdWindowRef.close();
+        }
+      } catch (_) {}
+      sponsorAdWindowRef = null;
+    }
+
     function closeFaucetModal() {
       clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
       unmountAdBanner('faucetAdSlot');
       document.getElementById('faucetModal').style.display = 'none';
+    }
+
+    function resetSponsorProgress(messageText = "Solve captcha, then click Open Sponsor Ad to start 15s timer.") {
+      clearFaucetTimer();
+      faucetAdReady = false;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      document.getElementById('faucetTimer').innerText = String(SPONSOR_AD_SECONDS);
+      document.getElementById('faucetCollectBtn').disabled = true;
+      const watchEl = document.getElementById('sponsorWatchStatus');
+      if (watchEl) {
+        watchEl.style.color = '#ffeaa7';
+        watchEl.innerText = messageText;
+      }
     }
 
     function generateNewCaptcha() {
@@ -1090,43 +1089,88 @@
       }
 
       captchaSolvedForSession = false;
-      faucetAdReady = false;
-      clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
+      resetSponsorProgress("Solve captcha, then click Open Sponsor Ad to start 15s timer.");
 
       document.getElementById('captchaQuestion').innerText = `${a} ${op} ${b} = ?`;
       const inputEl = document.getElementById('captchaInput');
       inputEl.value = '';
       inputEl.disabled = false;
-      document.getElementById('faucetTimer').innerText = '10';
-      document.getElementById('faucetCollectBtn').disabled = true;
+      document.getElementById('openSponsorAdBtn').disabled = true;
+
       const statusEl = document.getElementById('captchaStatus');
       statusEl.style.color = '#ccc';
-      statusEl.innerText = 'Enter the answer to start ad timer.';
+      statusEl.innerText = 'Enter the answer to unlock Sponsor Ad button.';
     }
 
-    function startFaucetAdCountdown() {
+    function startSponsorWatchCountdown() {
       clearFaucetTimer();
       faucetAdReady = false;
-      let seconds = 10;
       const timerEl = document.getElementById('faucetTimer');
       const collectBtn = document.getElementById('faucetCollectBtn');
-      timerEl.innerText = seconds;
+      const watchEl = document.getElementById('sponsorWatchStatus');
+
+      timerEl.innerText = String(remainingSponsorSeconds);
       collectBtn.disabled = true;
+      if (watchEl) {
+        watchEl.style.color = '#f1c40f';
+        watchEl.innerText = `Sponsor ad open! Keep it open for ${remainingSponsorSeconds}s...`;
+      }
 
       faucetTimerInterval = setInterval(() => {
         if (document.getElementById('faucetModal').style.display !== 'flex') {
           clearFaucetTimer();
           return;
         }
-        seconds--;
-        timerEl.innerText = Math.max(0, seconds);
 
-        if (seconds <= 0) {
+        // If user closed the sponsor ad window early, stop timer & require reopening
+        if (!sponsorAdWindowRef || sponsorAdWindowRef.closed) {
+          clearFaucetTimer();
+          faucetAdReady = false;
+          remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+          timerEl.innerText = String(SPONSOR_AD_SECONDS);
+          collectBtn.disabled = true;
+          if (watchEl) {
+            watchEl.style.color = '#ff4757';
+            watchEl.innerText = '⚠️ Sponsor ad closed before 15s! Click Open Sponsor Ad again and stay 15s.';
+          }
+          return;
+        }
+
+        remainingSponsorSeconds -= 1;
+        timerEl.innerText = String(Math.max(0, remainingSponsorSeconds));
+
+        if (remainingSponsorSeconds <= 0) {
           clearFaucetTimer();
           faucetAdReady = true;
           collectBtn.disabled = false;
+          if (watchEl) {
+            watchEl.style.color = '#2ed573';
+            watchEl.innerText = '✅ 15s sponsor ad completed! You can claim now.';
+          }
+        } else if (watchEl) {
+          watchEl.style.color = '#f1c40f';
+          watchEl.innerText = `Sponsor ad open! Keep it open for ${remainingSponsorSeconds}s...`;
         }
       }, 1000);
+    }
+
+    function openAndTrackSponsorAd() {
+      if (!captchaSolvedForSession) {
+        return alert("⚠️ Please solve the captcha first!");
+      }
+
+      closeSponsorAdWindowIfOpen();
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      faucetAdReady = false;
+
+      const win = window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        return alert("⚠️ Pop-up blocked! Please allow pop-ups in your browser to open the Sponsor Ad.");
+      }
+
+      sponsorAdWindowRef = win;
+      startSponsorWatchCountdown();
     }
 
     function openFaucetModal() {
@@ -1139,18 +1183,23 @@
       }
 
       clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
       faucetAdReady = false;
       captchaSolvedForSession = false;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
 
       const checkbox = document.getElementById('humanVerifyCheckbox');
       const captchaBox = document.getElementById('captchaBox');
+      const openBtn = document.getElementById('openSponsorAdBtn');
       const collectBtn = document.getElementById('faucetCollectBtn');
       const timerEl = document.getElementById('faucetTimer');
 
       checkbox.checked = false;
       captchaBox.style.display = 'none';
+      openBtn.disabled = true;
       collectBtn.disabled = true;
-      timerEl.innerText = '10';
+      timerEl.innerText = String(SPONSOR_AD_SECONDS);
+      resetSponsorProgress("Check Human Check & solve captcha first.");
 
       mountAdBanner('faucetAdSlot');
       document.getElementById('faucetModal').style.display = 'flex';
@@ -1159,14 +1208,14 @@
     function onHumanCheckChange() {
       const checkbox = document.getElementById('humanVerifyCheckbox');
       const captchaBox = document.getElementById('captchaBox');
-      const collectBtn = document.getElementById('faucetCollectBtn');
-      const timerEl = document.getElementById('faucetTimer');
+      const openBtn = document.getElementById('openSponsorAdBtn');
 
       clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
       faucetAdReady = false;
       captchaSolvedForSession = false;
-      collectBtn.disabled = true;
-      timerEl.innerText = '10';
+      openBtn.disabled = true;
+      resetSponsorProgress("Solve captcha, then click Open Sponsor Ad to start 15s timer.");
 
       if (!checkbox.checked) {
         captchaBox.style.display = 'none';
@@ -1183,23 +1232,25 @@
       if (rawVal === '') return;
       const val = Number(rawVal);
       const statusEl = document.getElementById('captchaStatus');
+      const openBtn = document.getElementById('openSponsorAdBtn');
 
       if (val === expectedCaptchaAnswer) {
         captchaSolvedForSession = true;
         document.getElementById('captchaInput').disabled = true;
+        openBtn.disabled = false;
         statusEl.style.color = '#2ed573';
-        statusEl.innerText = '✅ Captcha verified! Short ad timer started.';
-        startFaucetAdCountdown();
+        statusEl.innerText = '✅ Captcha verified! Click Open Sponsor Ad to start 15s timer.';
+        resetSponsorProgress("Click Open Sponsor Ad now — timer starts when ad opens.");
       } else {
         statusEl.style.color = '#ffeaa7';
-        statusEl.innerText = 'Enter the correct answer to start ad timer.';
+        statusEl.innerText = 'Enter the correct answer to unlock Sponsor Ad.';
       }
     }
 
     async function collectFaucetReward() {
       const checkbox = document.getElementById('humanVerifyCheckbox');
       if (!checkbox.checked || !captchaSolvedForSession || !faucetAdReady) {
-        return alert("⚠️ Please complete human check, solve captcha, and wait for the 10s ad timer!");
+        return alert("⚠️ Please solve captcha, open Sponsor Ad, and keep it open for full 15s!");
       }
 
       const collectBtn = document.getElementById('faucetCollectBtn');
@@ -1428,7 +1479,6 @@
 
       activeRoomId = roomData.room_id;
 
-      // Deduct tier entry fee securely on server
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
         p_room_id: activeRoomId,
         p_tier: cfg.id
