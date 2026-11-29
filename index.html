@@ -354,6 +354,19 @@
       cursor: not-allowed;
     }
 
+    .direct-sponsor-fallback {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #ffeaa7;
+    }
+
+    .direct-sponsor-fallback a {
+      color: #2ed573;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
     .ludo-modal-box {
       background: #1e150c;
       border: 3px solid #dda15e;
@@ -631,6 +644,7 @@
         <button type="button" id="openSponsorAdBtn" class="smartlink-open-btn" disabled onclick="openAndTrackSponsorAd()">
           🚀 Open Sponsor Ad
         </button>
+        <div id="sponsorFallbackBox" class="direct-sponsor-fallback" style="display:none;"></div>
         <div class="modal-ad-banner" id="faucetAdSlot" style="margin-top: 10px;"></div>
       </div>
 
@@ -764,7 +778,7 @@
 
     let selectedTier = 1;
 
-    // Adsterra 320x50 Banner (ID 32388177) inside sandboxed srcdoc iframe so multiple slots execute cleanly
+    // Adsterra 320x50 Banner (ID 32388177)
     function createAdIframe() {
       const iframe = document.createElement('iframe');
       iframe.setAttribute('scrolling', 'no');
@@ -917,6 +931,7 @@
     let expectedCaptchaAnswer = null;
     let captchaSolvedForSession = false;
     let sponsorAdWindowRef = null;
+    let sponsorOpenedAtMs = 0;
     let remainingSponsorSeconds = SPONSOR_AD_SECONDS;
 
     let lobbyCountdownInterval = null;
@@ -1048,7 +1063,7 @@
     }
 
     // ==========================================
-    // FAUCET (CAPTCHA + SPONSOR AD WINDOW MUST STAY OPEN 15s)
+    // FAUCET (CAPTCHA + SMOOTH SPONSOR AD TRACKING)
     // ==========================================
     function clearFaucetTimer() {
       if (faucetTimerInterval) {
@@ -1064,11 +1079,28 @@
         }
       } catch (_) {}
       sponsorAdWindowRef = null;
+      sponsorOpenedAtMs = 0;
+    }
+
+    function hideSponsorFallback() {
+      const fb = document.getElementById('sponsorFallbackBox');
+      if (fb) {
+        fb.style.display = 'none';
+        fb.innerHTML = '';
+      }
+    }
+
+    function showSponsorFallback(reasonText) {
+      const fb = document.getElementById('sponsorFallbackBox');
+      if (!fb) return;
+      fb.style.display = 'block';
+      fb.innerHTML = `${reasonText}<br><a href="${SPONSOR_AD_URL}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Click Here to Open Sponsor Link Directly</a>`;
     }
 
     function closeFaucetModal() {
       clearFaucetTimer();
       closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
       unmountAdBanner('faucetAdSlot');
       document.getElementById('faucetModal').style.display = 'none';
     }
@@ -1076,6 +1108,7 @@
     function resetSponsorProgress(messageText = "Solve captcha, then click Open Sponsor Ad to start 15s timer.") {
       clearFaucetTimer();
       faucetAdReady = false;
+      sponsorOpenedAtMs = 0;
       remainingSponsorSeconds = SPONSOR_AD_SECONDS;
       document.getElementById('faucetTimer').innerText = String(SPONSOR_AD_SECONDS);
       document.getElementById('faucetCollectBtn').disabled = true;
@@ -1105,6 +1138,7 @@
 
       captchaSolvedForSession = false;
       closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
       resetSponsorProgress("Solve captcha, then click Open Sponsor Ad to start 15s timer.");
 
       document.getElementById('captchaQuestion').innerText = `${a} ${op} ${b} = ?`;
@@ -1121,6 +1155,7 @@
     function startSponsorWatchCountdown() {
       clearFaucetTimer();
       faucetAdReady = false;
+      sponsorOpenedAtMs = Date.now();
       const timerEl = document.getElementById('faucetTimer');
       const collectBtn = document.getElementById('faucetCollectBtn');
       const watchEl = document.getElementById('sponsorWatchStatus');
@@ -1138,8 +1173,9 @@
           return;
         }
 
-        // If user closed the sponsor ad window early, stop timer & require reopening
-        if (!sponsorAdWindowRef || sponsorAdWindowRef.closed) {
+        // Only enforce window-closed check after at least 3s so failed/slow tabs don't immediately cancel
+        const openDurationSec = (Date.now() - sponsorOpenedAtMs) / 1000;
+        if (sponsorAdWindowRef && sponsorAdWindowRef.closed && openDurationSec >= 3 && remainingSponsorSeconds > 0) {
           clearFaucetTimer();
           faucetAdReady = false;
           remainingSponsorSeconds = SPONSOR_AD_SECONDS;
@@ -1147,7 +1183,7 @@
           collectBtn.disabled = true;
           if (watchEl) {
             watchEl.style.color = '#ff4757';
-            watchEl.innerText = '⚠️ Sponsor ad closed before 15s! Click Open Sponsor Ad again and stay 15s.';
+            watchEl.innerText = '⚠️ Sponsor ad closed early! Click Open Sponsor Ad again and stay 15s.';
           }
           return;
         }
@@ -1170,18 +1206,27 @@
       }, 1000);
     }
 
+    function beginSponsorTimerFromFallback() {
+      if (!captchaSolvedForSession) return;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      startSponsorWatchCountdown();
+    }
+
     function openAndTrackSponsorAd() {
       if (!captchaSolvedForSession) {
         return alert("⚠️ Please solve the captcha first!");
       }
 
       closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
       remainingSponsorSeconds = SPONSOR_AD_SECONDS;
       faucetAdReady = false;
 
       const win = window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
       if (!win) {
-        return alert("⚠️ Pop-up blocked! Please allow pop-ups in your browser to open the Sponsor Ad.");
+        showSponsorFallback("Browser blocked auto-popup. Use direct link below:");
+        startSponsorWatchCountdown();
+        return;
       }
 
       sponsorAdWindowRef = win;
@@ -1199,6 +1244,7 @@
 
       clearFaucetTimer();
       closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
       faucetAdReady = false;
       captchaSolvedForSession = false;
       remainingSponsorSeconds = SPONSOR_AD_SECONDS;
@@ -1227,6 +1273,7 @@
 
       clearFaucetTimer();
       closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
       faucetAdReady = false;
       captchaSolvedForSession = false;
       openBtn.disabled = true;
