@@ -732,8 +732,8 @@
     const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Replace with your active Adsterra Smartlink URL once a working domain appears in Adsterra
-    const SPONSOR_AD_URL = 'https://araplhn.org/4/877b87b546211fba747f1830dc8e1fab';
+    // Monetag Direct Link URL (optional: paste your Monetag Direct Link here if you create one)
+    const SPONSOR_AD_URL = 'https://mydogevillage.com';
     const SPONSOR_AD_SECONDS = 15;
 
     const LUDO_TIERS = {
@@ -784,38 +784,14 @@
 
     let selectedTier = 1;
 
-    // Adsterra 320x50 Banner (ID 32388177) with visible fallback link when ad network is blocked/empty
-    function createAdIframe() {
-      const iframe = document.createElement('iframe');
-      iframe.setAttribute('scrolling', 'no');
-      iframe.setAttribute('frameborder', '0');
-      iframe.style.cssText = 'border:0; padding:0; width:320px; height:50px; overflow:hidden; display:block; margin:auto; background:transparent;';
-      iframe.srcdoc = `<!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><style>html,body{margin:0;padding:0;width:320px;height:50px;overflow:hidden;background:transparent;}</style></head>
-<body>
-<script>
-  atOptions = {
-    'key' : '63556b30c974c7942ac63ca7e7cc2d12',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
-<\/script>
-<script data-cfasync="false" src="https://bauval.org/22/63556b30c974c7942ac63ca7e7cc2d12"><\/script>
-</body>
-</html>`;
-      return iframe;
-    }
-
+    // Clean Sponsor Slot (Monetag In-Page Push runs automatically via <head> tag)
     function createBannerFallbackLink() {
       const link = document.createElement('a');
       link.href = SPONSOR_AD_URL;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.className = 'banner-fallback-link';
-      link.innerText = '📢 Sponsor Banner (320×50) — Tap to Open Offer';
+      link.innerText = '🐕 Doge Village Sponsor Zone — Verified by Monetag';
       return link;
     }
 
@@ -823,16 +799,7 @@
       const slot = document.getElementById(targetId);
       if (!slot) return;
       slot.innerHTML = '';
-      const iframe = createAdIframe();
-      slot.appendChild(iframe);
-
-      setTimeout(() => {
-        if (!document.getElementById(targetId)) return;
-        const currentSlot = document.getElementById(targetId);
-        if (!currentSlot.querySelector('.banner-fallback-link')) {
-          currentSlot.appendChild(createBannerFallbackLink());
-        }
-      }, 2500);
+      slot.appendChild(createBannerFallbackLink());
     }
 
     function unmountAdBanner(targetId) {
@@ -1244,7 +1211,7 @@
       faucetAdReady = false;
 
       const win = window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
-      showSponsorFallback("If the smartlink domain fails to load, use direct link or update SPONSOR_AD_URL from Adsterra:");
+      showSponsorFallback("Sponsor tab opened — keep it open for 15 seconds to unlock claim:");
 
       if (win) {
         sponsorAdWindowRef = win;
