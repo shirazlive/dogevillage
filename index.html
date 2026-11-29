@@ -562,6 +562,7 @@
     <div class="modal-content">
       <h3 style="color: #f39c12; margin-bottom: 6px;">🐕 Doge Village Login</h3>
       <p style="font-size: 11px; color: #ccc; margin-bottom: 10px;">Claim free 100 DogeSatoshi from Faucet &amp; play 4-Tier Ludo!</p>
+      <input type="text" id="authUsername" placeholder="Choose a unique username (8-20 chars)" minlength="8" maxlength="20">
       <input type="email" id="authEmail" placeholder="Enter your email">
       <input type="password" id="authPassword" placeholder="Enter password (min 6 chars)">
       <button class="btn btn-ludo" style="margin-top: 6px;" onclick="loginUser()">Login</button>
@@ -994,12 +995,84 @@
       drawBoard();
     };
 
+    function sanitizeUsername(raw) {
+      return (raw || '')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, '')
+        .slice(0, 20);
+    }
+
+    function isValidUsername(name) {
+      return typeof name === 'string' && name.length >= 8 && name.length <= 20;
+    }
+
+    function getDisplayUsername(user, playerRow) {
+      const fromRow = sanitizeUsername(playerRow?.username || '');
+      if (fromRow) return fromRow;
+      const fromMeta = sanitizeUsername(user?.user_metadata?.username || '');
+      if (fromMeta) return fromMeta;
+      const shortId = (user?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+      return shortId ? `Player_${shortId}` : 'DogePlayer01';
+    }
+
+    async function ensurePlayerUsername(user, preferredUsername = '') {
+      if (!user) return 'DogePlayer01';
+      const { data: existingRow } = await db
+        .from('players')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      const chosen = sanitizeUsername(preferredUsername) || getDisplayUsername(user, existingRow);
+
+      if (existingRow) {
+        if (!sanitizeUsername(existingRow.username || '')) {
+          await db
+            .from('players')
+            .update({ username: chosen })
+            .eq('id', user.id);
+        }
+        return chosen;
+      }
+
+      const { data: insertedRow } = await db
+        .from('players')
+        .upsert({
+          id: user.id,
+          username: chosen,
+          playable_balance: 0,
+          loan_debt: 0
+        }, { onConflict: 'id' })
+        .select()
+        .single();
+
+      return sanitizeUsername(insertedRow?.username || '') || chosen;
+    }
+
     async function signupUser() {
-      const email = document.getElementById('authEmail').value;
+      const rawUsername = document.getElementById('authUsername').value;
+      const username = sanitizeUsername(rawUsername);
+      const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
-      const { data, error } = await db.auth.signUp({ email, password });
+
+      if (!isValidUsername(username)) {
+        return alert("⚠️ Username must be 8–20 characters long (letters, numbers, _ or -; minimum 8 characters).");
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username }
+        }
+      });
       if (error) return alert("Signup Error: " + error.message);
-      alert("Account created successfully!");
+
+      if (data.user) {
+        await ensurePlayerUsername(data.user, username);
+      }
+
+      alert(`Account created! Your display username is @${username}`);
       if (data.session) {
         currentUser = data.user;
         document.getElementById('authModal').style.display = 'none';
@@ -1010,11 +1083,13 @@
     }
 
     async function loginUser() {
-      const email = document.getElementById('authEmail').value;
+      const rawUsername = document.getElementById('authUsername').value;
+      const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const { data, error } = await db.auth.signInWithPassword({ email, password });
       if (error) return alert("Login Error: " + error.message);
       currentUser = data.user;
+      await ensurePlayerUsername(currentUser, rawUsername);
       document.getElementById('authModal').style.display = 'none';
       document.getElementById('welcomeScreen').style.display = 'none';
       loadPlayerStats();
@@ -1028,10 +1103,11 @@
 
     async function loadPlayerWallet() {
       if (!currentUser) return;
-      document.getElementById('userEmail').innerText = currentUser.email;
       const { data } = await db.from('players').select('*').eq('id', currentUser.id).single();
+      const uname = getDisplayUsername(currentUser, data);
+      document.getElementById('userEmail').innerText = `@${uname}`;
       if (data) {
-        playerData = data;
+        playerData = { ...data, username: uname };
         document.getElementById('balance').innerText = Number(data.playable_balance).toFixed(8);
         document.getElementById('debt').innerText = Number(data.loan_debt).toFixed(4);
       }
@@ -1744,8 +1820,9 @@
       const byId = seatsArr.findIndex(s => s && !s.is_bot && s.user_id && s.user_id === currentUser.id);
       if (byId >= 0) return byId;
 
+      const myUname = getDisplayUsername(currentUser, playerData).toLowerCase();
       const myPrefix = (currentUser.email || "").split("@")[0].toLowerCase();
-      const byName = seatsArr.findIndex(s => s && !s.is_bot && s.username && s.username.toLowerCase() === myPrefix);
+      const byName = seatsArr.findIndex(s => s && !s.is_bot && s.username && (s.username.toLowerCase() === myUname || s.username.toLowerCase() === myPrefix));
       if (byName >= 0) return byName;
 
       return 0;
