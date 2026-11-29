@@ -157,34 +157,35 @@
     .btn-sound { background: #34495e; box-shadow: 0 3px 0px #2c3e50; font-size: 10.5px; padding: 5px 8px; }
     .btn-logout { background: #555; font-size: 10px; padding: 4px; margin-top: 2px; }
 
-    .homepage-ad-box {
+    .homepage-ad-box,
+    .modal-ad-banner {
       margin-top: 8px;
       background: #1a120b;
       border: 1px dashed #dda15e;
       border-radius: 10px;
-      padding: 3px;
+      padding: 4px;
       text-align: center;
       width: 100%;
       min-height: 58px;
       overflow: hidden;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    .modal-ad-banner {
-      margin-top: 6px;
-      background: #1a120b;
-      border: 1px dashed #dda15e;
-      border-radius: 8px;
-      padding: 3px;
-      text-align: center;
+    .banner-fallback-link {
+      color: #f1c40f;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 6px 8px;
+      display: block;
       width: 100%;
-      min-height: 58px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+
+    .banner-fallback-link:hover {
+      text-decoration: underline;
     }
 
     .well-click-target {
@@ -357,8 +358,11 @@
     .direct-sponsor-fallback {
       margin-top: 8px;
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: #ffeaa7;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      padding: 7px;
     }
 
     .direct-sponsor-fallback a {
@@ -726,7 +730,7 @@
     const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Adsterra Smartlink URL
+    // Replace with your active Adsterra Smartlink URL once a working domain appears in Adsterra
     const SPONSOR_AD_URL = 'https://araplhn.org/4/877b87b546211fba747f1830dc8e1fab';
     const SPONSOR_AD_SECONDS = 15;
 
@@ -778,7 +782,7 @@
 
     let selectedTier = 1;
 
-    // Adsterra 320x50 Banner (ID 32388177)
+    // Adsterra 320x50 Banner (ID 32388177) with visible fallback link when ad network is blocked/empty
     function createAdIframe() {
       const iframe = document.createElement('iframe');
       iframe.setAttribute('scrolling', 'no');
@@ -803,13 +807,31 @@
       return iframe;
     }
 
+    function createBannerFallbackLink() {
+      const link = document.createElement('a');
+      link.href = SPONSOR_AD_URL;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'banner-fallback-link';
+      link.innerText = '📢 Sponsor Banner (320×50) — Tap to Open Offer';
+      return link;
+    }
+
     function mountAdBanner(targetId) {
       const slot = document.getElementById(targetId);
       if (!slot) return;
-      if (!slot.querySelector('iframe')) {
-        slot.innerHTML = '';
-        slot.appendChild(createAdIframe());
-      }
+      slot.innerHTML = '';
+      const iframe = createAdIframe();
+      slot.appendChild(iframe);
+
+      // Show a clean clickable fallback link if the ad script/domain does not render within 2.5s
+      setTimeout(() => {
+        if (!document.getElementById(targetId)) return;
+        const currentSlot = document.getElementById(targetId);
+        if (!currentSlot.querySelector('.banner-fallback-link')) {
+          currentSlot.appendChild(createBannerFallbackLink());
+        }
+      }, 2500);
     }
 
     function unmountAdBanner(targetId) {
@@ -1094,7 +1116,7 @@
       const fb = document.getElementById('sponsorFallbackBox');
       if (!fb) return;
       fb.style.display = 'block';
-      fb.innerHTML = `${reasonText}<br><a href="${SPONSOR_AD_URL}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Click Here to Open Sponsor Link Directly</a>`;
+      fb.innerHTML = `${reasonText}<br><a href="${SPONSOR_AD_URL}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Open Sponsor Link Directly</a>`;
     }
 
     function closeFaucetModal() {
@@ -1164,7 +1186,7 @@
       collectBtn.disabled = true;
       if (watchEl) {
         watchEl.style.color = '#f1c40f';
-        watchEl.innerText = `Sponsor ad open! Keep it open for ${remainingSponsorSeconds}s...`;
+        watchEl.innerText = `Sponsor session active! Keep it open for ${remainingSponsorSeconds}s...`;
       }
 
       faucetTimerInterval = setInterval(() => {
@@ -1173,7 +1195,6 @@
           return;
         }
 
-        // Only enforce window-closed check after at least 3s so failed/slow tabs don't immediately cancel
         const openDurationSec = (Date.now() - sponsorOpenedAtMs) / 1000;
         if (sponsorAdWindowRef && sponsorAdWindowRef.closed && openDurationSec >= 3 && remainingSponsorSeconds > 0) {
           clearFaucetTimer();
@@ -1183,7 +1204,7 @@
           collectBtn.disabled = true;
           if (watchEl) {
             watchEl.style.color = '#ff4757';
-            watchEl.innerText = '⚠️ Sponsor ad closed early! Click Open Sponsor Ad again and stay 15s.';
+            watchEl.innerText = '⚠️ Sponsor tab closed early! Click Open Sponsor Ad again and stay 15s.';
           }
           return;
         }
@@ -1197,11 +1218,11 @@
           collectBtn.disabled = false;
           if (watchEl) {
             watchEl.style.color = '#2ed573';
-            watchEl.innerText = '✅ 15s sponsor ad completed! You can claim now.';
+            watchEl.innerText = '✅ 15s sponsor step completed! You can claim now.';
           }
         } else if (watchEl) {
           watchEl.style.color = '#f1c40f';
-          watchEl.innerText = `Sponsor ad open! Keep it open for ${remainingSponsorSeconds}s...`;
+          watchEl.innerText = `Sponsor session active! Keep it open for ${remainingSponsorSeconds}s...`;
         }
       }, 1000);
     }
@@ -1218,18 +1239,15 @@
       }
 
       closeSponsorAdWindowIfOpen();
-      hideSponsorFallback();
       remainingSponsorSeconds = SPONSOR_AD_SECONDS;
       faucetAdReady = false;
 
       const win = window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        showSponsorFallback("Browser blocked auto-popup. Use direct link below:");
-        startSponsorWatchCountdown();
-        return;
-      }
+      showSponsorFallback("If the smartlink domain fails to load, use direct link or update SPONSOR_AD_URL from Adsterra:");
 
-      sponsorAdWindowRef = win;
+      if (win) {
+        sponsorAdWindowRef = win;
+      }
       startSponsorWatchCountdown();
     }
 
@@ -1302,7 +1320,7 @@
         openBtn.disabled = false;
         statusEl.style.color = '#2ed573';
         statusEl.innerText = '✅ Captcha verified! Click Open Sponsor Ad to start 15s timer.';
-        resetSponsorProgress("Click Open Sponsor Ad now — timer starts when ad opens.");
+        resetSponsorProgress("Click Open Sponsor Ad now — timer starts when opened.");
       } else {
         statusEl.style.color = '#ffeaa7';
         statusEl.innerText = 'Enter the correct answer to unlock Sponsor Ad.';
@@ -1312,7 +1330,7 @@
     async function collectFaucetReward() {
       const checkbox = document.getElementById('humanVerifyCheckbox');
       if (!checkbox.checked || !captchaSolvedForSession || !faucetAdReady) {
-        return alert("⚠️ Please solve captcha, open Sponsor Ad, and keep it open for full 15s!");
+        return alert("⚠️ Please solve captcha, open Sponsor Ad, and wait for full 15s!");
       }
 
       const collectBtn = document.getElementById('faucetCollectBtn');
