@@ -1407,7 +1407,7 @@
       const collectBtn = document.getElementById('faucetCollectBtn');
       collectBtn.disabled = true;
 
-      const { data, error } = await db.rpc('claim_faucet_reward');
+      const { data, error } = await db.rpc('claim_faucet_reward', { p_reward: FAUCET_REWARD_DOGE });
 
       closeFaucetModal();
 
