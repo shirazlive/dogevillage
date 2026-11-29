@@ -732,9 +732,13 @@
     const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Monetag Direct Link URL (optional: paste your Monetag Direct Link here if you create one)
-    const SPONSOR_AD_URL = 'https://mydogevillage.com';
+    // Paste your Monetag Direct Link URL here for "Open Sponsor Ad" inside Faucet Claim
+    const MONETAG_DIRECT_LINK_URL = '';
     const SPONSOR_AD_SECONDS = 15;
+
+    function getSponsorDirectLinkUrl() {
+      return (MONETAG_DIRECT_LINK_URL || '').trim();
+    }
 
     const LUDO_TIERS = {
       1: {
@@ -784,22 +788,35 @@
 
     let selectedTier = 1;
 
-    // Clean Sponsor Slot (Monetag In-Page Push runs automatically via <head> tag)
-    function createBannerFallbackLink() {
-      const link = document.createElement('a');
-      link.href = SPONSOR_AD_URL;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.className = 'banner-fallback-link';
-      link.innerText = '🐕 Doge Village Sponsor Zone — Verified by Monetag';
-      return link;
+    // Banner slots across all 4 places:
+    // 1. Home page (#homeAdBox)
+    // 2. Claim Faucet modal (#faucetAdSlot)
+    // 3. Play Ludo 30s waiting lobby (#lobbyAdSlot)
+    // 4. Ludo gameplay board (#gameplayAdSlot)
+    // Uses Monetag In-Page Push (Zone 12380101 in <head>) without redirecting back to mydogevillage.com.
+    function createBannerElement() {
+      const directUrl = getSponsorDirectLinkUrl();
+      if (directUrl) {
+        const link = document.createElement('a');
+        link.href = directUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'banner-fallback-link';
+        link.innerText = '📢 Monetag Banner — Open Offer';
+        return link;
+      }
+      const badge = document.createElement('div');
+      badge.className = 'banner-fallback-link';
+      badge.style.cursor = 'default';
+      badge.innerText = '🔔 Monetag In-Page Push (Zone 12380101)';
+      return badge;
     }
 
     function mountAdBanner(targetId) {
       const slot = document.getElementById(targetId);
       if (!slot) return;
       slot.innerHTML = '';
-      slot.appendChild(createBannerFallbackLink());
+      slot.appendChild(createBannerElement());
     }
 
     function unmountAdBanner(targetId) {
@@ -1083,8 +1100,13 @@
     function showSponsorFallback(reasonText) {
       const fb = document.getElementById('sponsorFallbackBox');
       if (!fb) return;
+      const directUrl = getSponsorDirectLinkUrl();
       fb.style.display = 'block';
-      fb.innerHTML = `${reasonText}<br><a href="${SPONSOR_AD_URL}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Open Sponsor Link Directly</a>`;
+      if (directUrl) {
+        fb.innerHTML = `${reasonText}<br><a href="${directUrl}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Open Monetag Direct Link</a>`;
+      } else {
+        fb.innerHTML = `${reasonText}<br><span style="color:#f1c40f;">Paste your Monetag Direct Link URL in MONETAG_DIRECT_LINK_URL.</span>`;
+      }
     }
 
     function closeFaucetModal() {
@@ -1206,12 +1228,17 @@
         return alert("⚠️ Please solve the captcha first!");
       }
 
+      const directUrl = getSponsorDirectLinkUrl();
+      if (!directUrl) {
+        return alert("⚠️ Please set your Monetag Direct Link URL in MONETAG_DIRECT_LINK_URL first!");
+      }
+
       closeSponsorAdWindowIfOpen();
       remainingSponsorSeconds = SPONSOR_AD_SECONDS;
       faucetAdReady = false;
 
-      const win = window.open(SPONSOR_AD_URL, '_blank', 'noopener,noreferrer');
-      showSponsorFallback("Sponsor tab opened — keep it open for 15 seconds to unlock claim:");
+      const win = window.open(directUrl, '_blank', 'noopener,noreferrer');
+      showSponsorFallback("Direct Link ad opened — keep it open for 15 seconds to unlock claim:");
 
       if (win) {
         sponsorAdWindowRef = win;
