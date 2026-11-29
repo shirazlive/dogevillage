@@ -945,6 +945,7 @@
     let lobbyCountdownInterval = null;
     let lobbyPollInterval = null;
     let activeRoomId = null;
+    let abandonedRoomIds = new Set();
     let botFillInProgress = false;
     let skippedTimerWithBots = false;
 
@@ -1628,7 +1629,23 @@
         return alert("Matchmaking Error: " + (roomError?.message || roomData?.message || "Could not join room"));
       }
 
-      activeRoomId = roomData.room_id;
+      let candidateRoomId = roomData.room_id;
+      if (candidateRoomId && abandonedRoomIds.has(candidateRoomId)) {
+        try {
+          await db.from('match_lobby')
+            .delete()
+            .eq('room_id', candidateRoomId)
+            .eq('user_id', currentUser.id);
+          const { data: retryRoom, error: retryErr } = await db.rpc('join_or_create_room', {
+            p_tier: cfg.id
+          });
+          if (!retryErr && retryRoom?.success && retryRoom.room_id && !abandonedRoomIds.has(retryRoom.room_id)) {
+            candidateRoomId = retryRoom.room_id;
+          }
+        } catch (_) {}
+      }
+
+      activeRoomId = candidateRoomId;
 
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
         p_room_id: activeRoomId,
@@ -1817,15 +1834,15 @@
 
     function resolveMySeatIndex(seatsArr) {
       if (!currentUser || !Array.isArray(seatsArr)) return 0;
-      const byId = seatsArr.findIndex(s => s && !s.is_bot && s.user_id && s.user_id === currentUser.id);
+      const byId = seatsArr.findIndex(s => s && !s.is_bot && !s.left_by_user && s.user_id && s.user_id === currentUser.id);
       if (byId >= 0) return byId;
 
       const myUname = getDisplayUsername(currentUser, playerData).toLowerCase();
       const myPrefix = (currentUser.email || "").split("@")[0].toLowerCase();
-      const byName = seatsArr.findIndex(s => s && !s.is_bot && s.username && (s.username.toLowerCase() === myUname || s.username.toLowerCase() === myPrefix));
+      const byName = seatsArr.findIndex(s => s && !s.is_bot && !s.left_by_user && s.username && (s.username.toLowerCase() === myUname || s.username.toLowerCase() === myPrefix));
       if (byName >= 0) return byName;
 
-      return 0;
+      return -1;
     }
 
     async function promoteDisconnectedSeatToBotIfNeeded(elapsedSec) {
@@ -1834,10 +1851,11 @@
       if (!activeSeat || activeSeat.is_bot) return false;
       if (currentTurn === mySeatIndex) return false;
 
-      if (elapsedSec >= 15) {
+      if (elapsedSec >= 45) {
         const prevName = activeSeat.username || `Seat ${currentTurn + 1}`;
         seatsState = seatsState.map((s, idx) => idx === currentTurn ? {
           ...s,
+          user_id: null,
           is_bot: true,
           auto_bot: true,
           username: prevName.endsWith(" (AutoBot)") ? prevName : `${prevName} (AutoBot)`
@@ -1875,6 +1893,19 @@
 
       const desiredSeats = buildSeatsFromLobby(lobbyPlayers);
       mySeatIndex = resolveMySeatIndex(desiredSeats);
+      if (mySeatIndex < 0 && currentUser) {
+        const freeBotIdx = desiredSeats.findIndex(s => s && s.is_bot);
+        const targetIdx = freeBotIdx >= 0 ? freeBotIdx : 0;
+        desiredSeats[targetIdx] = {
+          seat: targetIdx,
+          user_id: currentUser.id,
+          username: getDisplayUsername(currentUser, playerData),
+          is_bot: false,
+          auto_bot: false,
+          left_by_user: false
+        };
+        mySeatIndex = targetIdx;
+      }
 
       const { data: existingRoom } = await db
         .from('match_rooms')
@@ -2206,13 +2237,24 @@
 
     async function leaveGameDuringMatch() {
       const roomToLeave = activeRoomId;
+      if (roomToLeave) {
+        abandonedRoomIds.add(roomToLeave);
+        try {
+          await db.from('match_lobby')
+            .delete()
+            .eq('room_id', roomToLeave)
+            .eq('user_id', currentUser?.id || '');
+        } catch (_) {}
+      }
       if (roomToLeave && seatsState[mySeatIndex]) {
-        const myName = seatsState[mySeatIndex].username || `Seat ${mySeatIndex + 1}`;
+        const prevSeat = seatsState[mySeatIndex];
         seatsState = seatsState.map((s, idx) => idx === mySeatIndex ? {
           ...s,
+          user_id: null,
+          left_by_user: true,
           is_bot: true,
           auto_bot: true,
-          username: myName.endsWith(" (AutoBot)") ? myName : `${myName} (AutoBot)`
+          username: "DogeAutoBot"
         } : s);
 
         const wasMyTurn = (currentTurn === mySeatIndex);
