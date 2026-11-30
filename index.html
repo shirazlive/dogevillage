@@ -10,137 +10,169 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: auto; background: #111; }
+    html, body { width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto; background: #111; }
 
     .village-fullscreen {
       position: relative;
       width: 100%;
-      min-width: 1100px;
-      min-height: 700px;
-      height: 100vh;
+      min-height: 100dvh;
       background: url('village.png') no-repeat center center;
       background-size: cover;
-      padding: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .welcome-banner-card {
       display: none;
-      position: absolute;
-      top: 20px;
-      left: 20px;
+      position: fixed;
+      top: 14px;
+      left: 14px;
       z-index: 15;
-      background: rgba(34, 22, 11, 0.94);
-      border: 2px solid #dda15e;
-      border-radius: 14px;
-      padding: 12px 14px;
-      max-width: 400px;
-      width: 100%;
+      background: rgba(34, 22, 11, 0.90);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid #dda15e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      max-width: 330px;
+      width: calc(100vw - 28px);
       color: #fff;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
     }
 
     .welcome-banner-card h1 {
       color: #f1c40f;
-      font-size: 16px;
-      margin-bottom: 4px;
-      text-shadow: 1px 2px 3px #000;
+      font-size: 14.5px;
+      margin-bottom: 3px;
+      text-shadow: 1px 1px 2px #000;
     }
 
     .welcome-banner-card p {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #f5ebd6;
-      line-height: 1.35;
-      margin-bottom: 8px;
+      line-height: 1.3;
+      margin-bottom: 7px;
     }
 
     .welcome-features {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 5px;
+      margin-bottom: 8px;
       text-align: left;
     }
 
     .feature-box {
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(221, 161, 94, 0.55);
-      border-radius: 8px;
-      padding: 6px 7px;
-      font-size: 10px;
-      line-height: 1.25;
+      border: 1px solid rgba(221, 161, 94, 0.45);
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 9.5px;
+      line-height: 1.2;
     }
 
     .feature-box b {
       display: block;
       color: #f1c40f;
-      margin-bottom: 2px;
-      font-size: 10.5px;
+      margin-bottom: 1px;
+      font-size: 10px;
+    }
+
+    .sidebar-toggle-fab {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+      background: rgba(30, 20, 10, 0.94);
+      border: 1.5px solid #dda15e;
+      color: #f1c40f;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.75);
     }
 
     .dashboard-panel {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      z-index: 10;
-      background: rgba(30, 20, 10, 0.94);
-      border: 2px solid #dda15e;
-      border-radius: 16px;
-      padding: 12px;
-      width: 344px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      background: rgba(30, 20, 10, 0.88);
+      backdrop-filter: blur(5px);
+      border: 1.5px solid #dda15e;
+      border-radius: 14px;
+      padding: 9px 10px;
+      width: 278px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.68);
       color: #fff;
+      transition: transform 0.22s ease, opacity 0.22s ease;
     }
 
     .stats-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid #dda15e;
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(221, 161, 94, 0.7);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
     }
 
-    .balance-val { font-size: 14px; font-weight: 800; color: #2ed573; text-shadow: 1px 1px 2px #000; }
-    .debt-val { font-size: 13px; font-weight: 800; color: #ff4757; text-shadow: 1px 1px 2px #000; }
+    .balance-val { font-size: 12.5px; font-weight: 800; color: #2ed573; text-shadow: 1px 1px 2px #000; }
+    .debt-val { font-size: 12px; font-weight: 800; color: #ff4757; text-shadow: 1px 1px 2px #000; }
 
     .streak-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(241, 196, 15, 0.14);
-      border: 1px solid rgba(241, 196, 15, 0.6);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 10.5px;
-      margin-bottom: 7px;
+      background: rgba(241, 196, 15, 0.12);
+      border: 1px solid rgba(241, 196, 15, 0.5);
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10px;
+      margin-bottom: 5px;
       color: #ffeaa7;
     }
 
     .queue-box {
-      background: rgba(212, 163, 115, 0.25);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      margin-bottom: 8px;
-      border: 1px solid #dda15e;
+      background: rgba(212, 163, 115, 0.2);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 10.5px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(221, 161, 94, 0.7);
       text-align: center;
       color: #fffae6;
+      line-height: 1.25;
     }
 
-    .btn-grid { display: flex; flex-direction: column; gap: 5px; }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .btn-grid .btn-span-2 {
+      grid-column: span 2;
+    }
 
     .btn {
       width: 100%;
-      padding: 7px 8px;
-      font-size: 11px;
+      padding: 6px 6px;
+      font-size: 10.5px;
       font-weight: bold;
       border: none;
-      border-radius: 8px;
+      border-radius: 7px;
       cursor: pointer;
       color: white;
-      box-shadow: 0 3px 0px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 0px rgba(0,0,0,0.3);
       transition: all 0.1s ease;
       text-shadow: 1px 1px 1px #000;
     }
@@ -221,30 +253,47 @@
     .modal {
       display: none;
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.88);
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background: rgba(0,0,0,0.84);
       justify-content: center;
       align-items: center;
       z-index: 100;
-      padding: 10px;
+      padding: 8px;
+      overflow-y: auto;
     }
 
     .modal-content {
-      background: #2b1d0e;
-      padding: 20px;
-      border-radius: 16px;
-      width: 95%;
-      max-width: 420px;
+      background: rgba(43, 29, 14, 0.96);
+      padding: 16px;
+      border-radius: 14px;
+      width: 94%;
+      max-width: 390px;
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
       text-align: center;
-      border: 2px solid #dda15e;
+      border: 1.5px solid #dda15e;
       color: #fff;
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
     }
 
+    .auth-modal-compact {
+      max-width: 330px;
+      padding: 14px 15px;
+    }
+
+    .auth-modal-compact input {
+      padding: 7px 9px;
+      margin: 5px 0;
+      font-size: 12px;
+      border-width: 1.5px;
+    }
+
     .modal-content input {
-      width: 100%; padding: 10px; margin: 8px 0;
-      border: 2px solid #dda15e; border-radius: 8px;
-      font-size: 13px; background: #fff; color: #000;
+      width: 100%; padding: 8px 10px; margin: 6px 0;
+      border: 1.5px solid #dda15e; border-radius: 8px;
+      font-size: 12.5px; background: #fff; color: #000;
     }
 
     .tier-grid {
@@ -373,39 +422,145 @@
       text-decoration: underline;
     }
 
+    #ludoModal {
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
     .ludo-modal-box {
       background: #1e150c;
-      border: 3px solid #dda15e;
-      border-radius: 16px;
-      padding: 14px;
-      max-width: 820px;
-      width: 98%;
+      border: 2px solid #dda15e;
+      border-radius: 14px;
+      padding: 10px;
+      max-width: 780px;
+      width: 100%;
+      max-height: calc(100dvh - 12px);
       display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 12px;
       justify-content: center;
       align-items: center;
       color: #fff;
       box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+      overflow: hidden;
+    }
+
+    .ludo-board-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
     }
 
     #ludoCanvas {
+      display: block;
       background: #fff;
-      border: 4px solid #222;
+      border: 3px solid #222;
       border-radius: 8px;
       cursor: pointer;
-      max-width: 100%;
-      height: auto;
+      width: min(430px, calc(100dvh - 36px), 52vw);
+      height: min(430px, calc(100dvh - 36px), 52vw);
+      aspect-ratio: 1 / 1;
     }
 
     .ludo-controls {
-      flex: 1;
-      min-width: 326px;
-      max-width: 340px;
+      flex: 1 1 auto;
+      min-width: 250px;
+      max-width: 320px;
+      max-height: calc(100dvh - 34px);
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
       text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar-toggle-fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .dashboard-panel {
+        top: 48px;
+        right: 10px;
+        width: calc(100vw - 20px);
+        max-width: 300px;
+        max-height: calc(100dvh - 60px);
+      }
+
+      .dashboard-panel.mobile-collapsed {
+        transform: translateX(115%);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .welcome-banner-card {
+        top: auto;
+        bottom: 12px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+      }
+
+      .well-click-target {
+        width: 190px;
+        height: 170px;
+      }
+
+      .ludo-modal-box {
+        flex-direction: column;
+        padding: 6px;
+        gap: 6px;
+        justify-content: flex-start;
+      }
+
+      #ludoCanvas {
+        width: min(94vw, calc(100dvh - 265px), 340px);
+        height: min(94vw, calc(100dvh - 265px), 340px);
+      }
+
+      .ludo-controls {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        gap: 4px;
+      }
+
+      .ludo-status-log {
+        height: 48px;
+        padding: 4px 6px;
+        font-size: 10px;
+      }
+
+      .dice-container {
+        padding: 5px;
+        gap: 10px;
+      }
+
+      .dice-face {
+        width: 38px;
+        height: 38px;
+        font-size: 22px;
+      }
+
+      .player-legend {
+        gap: 3px;
+        font-size: 10px;
+      }
+
+      .leg-item {
+        padding: 3px 5px;
+      }
+
+      #gameplayAdSlot {
+        min-height: 34px;
+        margin-top: 2px;
+        padding: 2px;
+      }
     }
 
     .ludo-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -511,46 +666,50 @@
       </button>
     </div>
 
-    <div class="dashboard-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 5px;">
-        <div style="font-size: 11px; color: #f1c40f; font-weight: bold;">
+    <button type="button" id="mobileSidebarToggleBtn" class="sidebar-toggle-fab" onclick="toggleMobileDashboard()">
+      ☰ Menu &amp; Wallet
+    </button>
+
+    <div id="dashboardPanel" class="dashboard-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 5px; gap: 4px;">
+        <div style="font-size: 10.5px; color: #f1c40f; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
           👤 <span id="userEmail">Guest Visitor</span>
         </div>
-        <button id="soundToggleBtn" class="btn btn-sound" style="width:auto;" onclick="toggleSound()">🔊 Sound ON</button>
+        <button id="soundToggleBtn" class="btn btn-sound" style="width:auto; padding: 4px 7px; font-size: 10px;" onclick="toggleSound()">🔊 ON</button>
       </div>
 
       <div class="stats-row">
         <div>
-          <div style="font-size: 9px; color: #ccc; text-transform: uppercase;">Balance</div>
+          <div style="font-size: 8.5px; color: #ccc; text-transform: uppercase;">Balance</div>
           <div class="balance-val"><span id="balance">...</span> DOGE</div>
         </div>
         <div style="text-align: right;">
-          <div style="font-size: 9px; color: #ccc; text-transform: uppercase;">Loan Debt</div>
+          <div style="font-size: 8.5px; color: #ccc; text-transform: uppercase;">Loan Debt</div>
           <div class="debt-val"><span id="debt">...</span> DOGE</div>
         </div>
       </div>
 
       <div class="streak-bar">
-        <span>🏅 Wins: <b id="winsCount">0</b> / <span id="matchesCount">0</span></span>
+        <span>🏅 Wins: <b id="winsCount">0</b>/<span id="matchesCount">0</span></span>
         <span>🔥 Streak: <b id="streakCount">0</b></span>
       </div>
 
       <div class="queue-box">
         <b>🌊 Doge Well 10x Pool:</b> <span id="poolCount">...</span> / 10 DOGE<br>
-        <span style="font-size: 10px; color: #f1c40f;">1 DOGE = Win 10 DOGE (FIFO Queue)</span>
+        <span style="font-size: 9.5px; color: #f1c40f;">1 DOGE = Win 10 DOGE (FIFO Queue)</span>
       </div>
 
       <div class="btn-grid">
-        <button class="btn btn-ludo" id="playLudoBtn" onclick="openTierSelectModal()">🎲 Play Classic Ludo (Win up to 3.5x!)</button>
-        <button class="btn btn-faucet" id="faucetClaimBtn" onclick="openFaucetModal()">🪙 Claim Faucet (+100 DogeSatoshi)</button>
-        <button class="btn btn-well" onclick="joinWellPool()">🏊 Join Doge Well (1 DOGE)</button>
-        <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE Loan</button>
+        <button class="btn btn-ludo btn-span-2" id="playLudoBtn" onclick="openTierSelectModal()">🎲 Play Classic Ludo (Win up to 3.5x!)</button>
+        <button class="btn btn-faucet btn-span-2" id="faucetClaimBtn" onclick="openFaucetModal()">🪙 Claim Faucet (+100 Satoshi)</button>
+        <button class="btn btn-well" onclick="joinWellPool()">🏊 Doge Well (1)</button>
+        <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE</button>
         <button class="btn btn-repay" onclick="repayLoanManual()">💳 Repay Loan</button>
-        <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw to FaucetPay</button>
-        <button class="btn btn-logout" onclick="logoutUser()">🚪 Logout</button>
+        <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw</button>
+        <button class="btn btn-logout btn-span-2" onclick="logoutUser()">🚪 Logout</button>
       </div>
 
-      <div class="homepage-ad-box" id="homeAdBox"></div>
+      <div class="homepage-ad-box" id="homeAdBox" style="min-height: 44px; margin-top: 6px;"></div>
     </div>
 
     <div class="well-click-target" onclick="joinWellPool()" title="Tap Doge Well Pool!"></div>
@@ -559,15 +718,17 @@
 
   <!-- AUTH MODAL -->
   <div id="authModal" class="modal">
-    <div class="modal-content">
-      <h3 style="color: #f39c12; margin-bottom: 6px;">🐕 Doge Village Login</h3>
-      <p style="font-size: 11px; color: #ccc; margin-bottom: 10px;">Claim free 100 DogeSatoshi from Faucet &amp; play 4-Tier Ludo!</p>
-      <input type="text" id="authUsername" placeholder="Choose a unique username (8-20 chars)" minlength="8" maxlength="20">
-      <input type="email" id="authEmail" placeholder="Enter your email">
-      <input type="password" id="authPassword" placeholder="Enter password (min 6 chars)">
-      <button class="btn btn-ludo" style="margin-top: 6px;" onclick="loginUser()">Login</button>
-      <button class="btn btn-ad" style="margin-top: 6px;" onclick="signupUser()">Create New Account</button>
-      <button class="btn btn-logout" style="margin-top: 8px;" onclick="backToWelcome()">← Back to Welcome Note</button>
+    <div class="modal-content auth-modal-compact">
+      <h3 style="color: #f39c12; font-size: 15px; margin-bottom: 4px;">🐕 Doge Village Login</h3>
+      <p style="font-size: 10.5px; color: #ddd; margin-bottom: 7px;">Claim free 100 DogeSatoshi &amp; play 4-Tier Ludo!</p>
+      <input type="text" id="authUsername" placeholder="Username (8-20 chars)" minlength="8" maxlength="20">
+      <input type="email" id="authEmail" placeholder="Email address">
+      <input type="password" id="authPassword" placeholder="Password (min 6 chars)">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
+        <button class="btn btn-ludo" onclick="loginUser()">Login</button>
+        <button class="btn btn-ad" onclick="signupUser()">Sign Up</button>
+      </div>
+      <button class="btn btn-logout" style="margin-top: 6px;" onclick="backToWelcome()">← Back to Welcome</button>
     </div>
   </div>
 
@@ -687,7 +848,9 @@
   <!-- LUDO BOARD MODAL -->
   <div id="ludoModal" class="modal">
     <div class="ludo-modal-box">
-      <canvas id="ludoCanvas" width="450" height="450"></canvas>
+      <div class="ludo-board-wrap">
+        <canvas id="ludoCanvas" width="450" height="450"></canvas>
+      </div>
 
       <div class="ludo-controls">
         <div class="ludo-top-bar">
@@ -960,6 +1123,19 @@
     let lastHintText = "";
     let lastTimerText = "";
     let winHandledForRoom = false;
+
+    function toggleMobileDashboard(forceState) {
+      const panel = document.getElementById('dashboardPanel');
+      const btn = document.getElementById('mobileSidebarToggleBtn');
+      if (!panel) return;
+      const shouldCollapse = typeof forceState === 'boolean'
+        ? forceState
+        : !panel.classList.contains('mobile-collapsed');
+      panel.classList.toggle('mobile-collapsed', shouldCollapse);
+      if (btn) {
+        btn.innerHTML = shouldCollapse ? '☰ Menu &amp; Wallet' : '✕ Hide Menu';
+      }
+    }
 
     function openAuthFromWelcome() {
       document.getElementById('welcomeScreen').style.display = 'none';
@@ -1630,17 +1806,70 @@
       }
 
       let candidateRoomId = roomData.room_id;
-      if (candidateRoomId && abandonedRoomIds.has(candidateRoomId)) {
+
+      // Helper: Check if a room already reached 4 players or is locked/active (must never allow re-entry or 5th-player fill)
+      async function isRoomLockedOrAbandoned(rId) {
+        if (!rId) return true;
+        if (abandonedRoomIds.has(rId)) return true;
+        try {
+          const { data: existingMatch } = await db
+            .from('match_rooms')
+            .select('status, seats, locked_after_full')
+            .eq('room_id', rId)
+            .maybeSingle();
+
+          if (existingMatch) {
+            const seatCount = Array.isArray(existingMatch.seats) ? existingMatch.seats.length : 0;
+            const hasLeftSeat = Array.isArray(existingMatch.seats) && existingMatch.seats.some(s => s && (s.left_by_user || s.auto_bot));
+            if (
+              existingMatch.status === 'playing' ||
+              existingMatch.locked_after_full === true ||
+              seatCount >= 4 ||
+              hasLeftSeat
+            ) {
+              return true;
+            }
+          }
+
+          const { data: lobbyRows } = await db
+            .from('match_lobby')
+            .select('user_id, status')
+            .eq('room_id', rId);
+
+          if (Array.isArray(lobbyRows) && (lobbyRows.length > 4 || lobbyRows.some(r => r.status === 'playing'))) {
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      if (await isRoomLockedOrAbandoned(candidateRoomId)) {
+        abandonedRoomIds.add(candidateRoomId);
         try {
           await db.from('match_lobby')
             .delete()
             .eq('room_id', candidateRoomId)
             .eq('user_id', currentUser.id);
+
           const { data: retryRoom, error: retryErr } = await db.rpc('join_or_create_room', {
             p_tier: cfg.id
           });
-          if (!retryErr && retryRoom?.success && retryRoom.room_id && !abandonedRoomIds.has(retryRoom.room_id)) {
+
+          if (!retryErr && retryRoom?.success && retryRoom.room_id && !(await isRoomLockedOrAbandoned(retryRoom.room_id))) {
             candidateRoomId = retryRoom.room_id;
+          } else {
+            // Force a fresh isolated room ID if matchmaking returned a locked 4-player room
+            const freshRoomId = `room_t${cfg.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const uname = getDisplayUsername(currentUser, playerData);
+            await db.from('match_lobby').insert({
+              room_id: freshRoomId,
+              user_id: currentUser.id,
+              username: uname,
+              is_bot: false,
+              status: 'waiting',
+              joined_at: new Date().toISOString()
+            });
+            candidateRoomId = freshRoomId;
           }
         } catch (_) {}
       }
@@ -1834,15 +2063,59 @@
 
     function resolveMySeatIndex(seatsArr) {
       if (!currentUser || !Array.isArray(seatsArr)) return 0;
-      const byId = seatsArr.findIndex(s => s && !s.is_bot && !s.left_by_user && s.user_id && s.user_id === currentUser.id);
+
+      // 1. Direct active seat match
+      const byId = seatsArr.findIndex(s => s && !s.left_by_user && s.user_id && s.user_id === currentUser.id);
       if (byId >= 0) return byId;
+
+      // 2. Seat temporarily controlled by Auto-Bot due to disconnect/inactivity (NOT explicitly left via Leave button)
+      const byOriginalId = seatsArr.findIndex(s => s && !s.left_by_user && s.auto_bot && s.original_user_id === currentUser.id);
+      if (byOriginalId >= 0) return byOriginalId;
 
       const myUname = getDisplayUsername(currentUser, playerData).toLowerCase();
       const myPrefix = (currentUser.email || "").split("@")[0].toLowerCase();
-      const byName = seatsArr.findIndex(s => s && !s.is_bot && !s.left_by_user && s.username && (s.username.toLowerCase() === myUname || s.username.toLowerCase() === myPrefix));
+      const byName = seatsArr.findIndex(s => {
+        if (!s || s.left_by_user) return false;
+        const cleanName = (s.original_username || s.username || "").replace(/\s*\(AutoBot\)$/i, "").toLowerCase();
+        return cleanName && (cleanName === myUname || cleanName === myPrefix);
+      });
       if (byName >= 0) return byName;
 
       return -1;
+    }
+
+    async function reclaimMyAutoBotSeatIfNeeded(triggerReason = "click") {
+      if (!ludoRunning || !activeRoomId || !currentUser || mySeatIndex < 0) return false;
+      const mySeat = seatsState[mySeatIndex];
+      if (!mySeat || mySeat.left_by_user) return false;
+      if (!mySeat.auto_bot && !mySeat.is_bot) return false;
+
+      const restoredName = mySeat.original_username || getDisplayUsername(currentUser, playerData);
+      seatsState = seatsState.map((s, idx) => idx === mySeatIndex ? {
+        ...s,
+        user_id: currentUser.id,
+        original_user_id: currentUser.id,
+        original_username: restoredName,
+        username: restoredName,
+        is_bot: false,
+        auto_bot: false,
+        left_by_user: false
+      } : s);
+
+      botActionBusy = false;
+      logLudo(`🙋 ${restoredName} is back (${triggerReason}) -> Auto-Bot deactivated!`);
+      updateTurnUI();
+      drawBoard();
+
+      await pushRoomState({
+        tokens,
+        current_turn: currentTurn,
+        dice_value: diceValue,
+        six_count: sixCount,
+        status: 'playing',
+        turn_started_at: (currentTurn === mySeatIndex) ? new Date().toISOString() : undefined
+      });
+      return true;
     }
 
     async function promoteDisconnectedSeatToBotIfNeeded(elapsedSec) {
@@ -1851,17 +2124,21 @@
       if (!activeSeat || activeSeat.is_bot) return false;
       if (currentTurn === mySeatIndex) return false;
 
-      if (elapsedSec >= 45) {
-        const prevName = activeSeat.username || `Seat ${currentTurn + 1}`;
+      if (elapsedSec >= 32) {
+        const cleanName = (activeSeat.original_username || activeSeat.username || `Seat ${currentTurn + 1}`).replace(/\s*\(AutoBot\)$/i, "");
+        const prevUserId = activeSeat.original_user_id || activeSeat.user_id || null;
         seatsState = seatsState.map((s, idx) => idx === currentTurn ? {
           ...s,
           user_id: null,
+          original_user_id: prevUserId,
+          original_username: cleanName,
           is_bot: true,
           auto_bot: true,
-          username: prevName.endsWith(" (AutoBot)") ? prevName : `${prevName} (AutoBot)`
+          left_by_user: false,
+          username: `${cleanName} (AutoBot)`
         } : s);
 
-        logLudo(`🤖 ${prevName} went inactive -> Auto-Bot took over ${SEAT_ICONS[currentTurn]}!`);
+        logLudo(`🤖 ${cleanName} disconnected/inactive -> Auto-Bot activated for ${SEAT_ICONS[currentTurn]}!`);
         botActionBusy = true;
         await pushRoomState({
           tokens,
@@ -1994,6 +2271,11 @@
         updateTurnUI();
         drawBoard();
       }
+      try {
+        await db.from('match_lobby')
+          .update({ status: 'playing' })
+          .eq('room_id', roomId);
+      } catch (_) {}
       startSharedTurnClock();
     }
 
@@ -2052,6 +2334,9 @@
         : buildSeatsFromLobby([]);
 
       mySeatIndex = resolveMySeatIndex(seatsState);
+      if (mySeatIndex >= 0 && seatsState[mySeatIndex]?.auto_bot && !seatsState[mySeatIndex]?.left_by_user && !isPushingState) {
+        setTimeout(() => { reclaimMyAutoBotSeatIfNeeded("reconnected"); }, 50);
+      }
 
       tokens = Array.isArray(row.tokens)
         ? row.tokens.map(arr => Array.isArray(arr) ? [...arr] : [-1, -1, -1, -1])
@@ -2241,7 +2526,7 @@
         abandonedRoomIds.add(roomToLeave);
         try {
           await db.from('match_lobby')
-            .delete()
+            .update({ status: 'playing', is_bot: true })
             .eq('room_id', roomToLeave)
             .eq('user_id', currentUser?.id || '');
         } catch (_) {}
@@ -2326,7 +2611,20 @@
         document.getElementById('actionHint').innerText = hintText;
       }
 
-      document.getElementById('rollDiceBtn').disabled = (!isMyTurn || waitingForTokenClick || isRollingLocally || isPushingState || !ludoRunning);
+      const isMyAutoBotSeat = (mySeatIndex >= 0 && seatsState[mySeatIndex]?.auto_bot && !seatsState[mySeatIndex]?.left_by_user);
+      if (isMyAutoBotSeat) {
+        bannerText = `🤖 AUTO-BOT ACTIVE ON YOUR SEAT — Click anywhere or Roll to resume!`;
+        hintText = `Click Roll Dice or Board to deactivate Auto-Bot and play yourself!`;
+        if (bannerText !== lastBannerText) {
+          lastBannerText = bannerText;
+          banner.innerText = bannerText;
+        }
+        if (hintText !== lastHintText) {
+          lastHintText = hintText;
+          document.getElementById('actionHint').innerText = hintText;
+        }
+      }
+      document.getElementById('rollDiceBtn').disabled = ((!isMyTurn && !isMyAutoBotSeat) || waitingForTokenClick || isRollingLocally || isPushingState || !ludoRunning);
     }
 
     function getTokenCoords(pIdx, tIdx) {
@@ -2580,7 +2878,10 @@
       }, 45);
     }
 
-    function handleHumanRoll() {
+    async function handleHumanRoll() {
+      if (mySeatIndex >= 0 && seatsState[mySeatIndex]?.auto_bot && !seatsState[mySeatIndex]?.left_by_user) {
+        await reclaimMyAutoBotSeatIfNeeded("clicked Roll");
+      }
       const activeSeat = seatsState[currentTurn];
       const isMyTurn = activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex;
       if (!isMyTurn || waitingForTokenClick || isRollingLocally || isPushingState || !ludoRunning) return;
@@ -2682,6 +2983,10 @@
     }
 
     canvas.addEventListener('click', async (e) => {
+      if (mySeatIndex >= 0 && seatsState[mySeatIndex]?.auto_bot && !seatsState[mySeatIndex]?.left_by_user) {
+        await reclaimMyAutoBotSeatIfNeeded("clicked board");
+        return;
+      }
       const activeSeat = seatsState[currentTurn];
       const isMyTurn = activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex;
       if (!waitingForTokenClick || !isMyTurn || isPushingState || !ludoRunning) return;
