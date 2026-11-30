@@ -79,6 +79,32 @@
       font-size: 10px;
     }
 
+    .info-quick-links {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .info-link-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(221, 161, 94, 0.55);
+      color: #ffeaa7;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .info-link-btn:hover {
+      background: rgba(241, 196, 15, 0.18);
+      color: #f1c40f;
+    }
+
     .sidebar-toggle-fab {
       display: none;
       position: fixed;
@@ -269,6 +295,10 @@
       background: rgba(0,0,0,0.72);
     }
 
+    #infoHubModal {
+      z-index: 220;
+    }
+
     #fireworksCanvas {
       position: fixed;
       inset: 0;
@@ -332,6 +362,72 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.85);
     }
 
+    .info-modal-box {
+      max-width: 520px;
+      text-align: left;
+      padding: 16px 18px;
+    }
+
+    .info-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin: 10px 0 12px;
+    }
+
+    .info-tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid #dda15e;
+      color: #ffeaa7;
+      border-radius: 8px;
+      padding: 7px 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .info-tab-btn.active {
+      background: #f39c12;
+      color: #111;
+      border-color: #f1c40f;
+    }
+
+    .info-section-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(221, 161, 94, 0.55);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #f5ebd6;
+    }
+
+    .info-section-card h4 {
+      color: #f1c40f;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .info-section-card ul {
+      padding-left: 16px;
+      margin-top: 4px;
+    }
+
+    .info-section-card li {
+      margin-bottom: 4px;
+    }
+
+    .contact-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(241, 196, 15, 0.45);
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
     .auth-modal-compact {
       max-width: 330px;
       padding: 14px 15px;
@@ -344,7 +440,8 @@
       border-width: 1.5px;
     }
 
-    .modal-content input {
+    .modal-content input,
+    .modal-content textarea {
       width: 100%; padding: 8px 10px; margin: 6px 0;
       border: 1.5px solid #dda15e; border-radius: 8px;
       font-size: 12.5px; background: #fff; color: #000;
@@ -560,6 +657,10 @@
         max-width: calc(100vw - 20px);
       }
 
+      .info-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
       .well-click-target {
         width: 190px;
         height: 170px;
@@ -720,6 +821,13 @@
       <button class="btn btn-ludo" style="padding: 8px 12px; font-size: 12px;" onclick="openAuthFromWelcome()">
         🚀 Login / Enter Village
       </button>
+
+      <div class="info-quick-links">
+        <button type="button" class="info-link-btn" onclick="openInfoHub('support')">🛟 Support</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('about')">🏛️ About</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('earn')">📈 How to Earn</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('terms')">📜 Terms &amp; Legal</button>
+      </div>
     </div>
 
     <button type="button" id="mobileSidebarToggleBtn" class="sidebar-toggle-fab" onclick="toggleMobileDashboard()">
@@ -765,11 +873,109 @@
         <button class="btn btn-logout btn-span-2" onclick="logoutUser()">🚪 Logout</button>
       </div>
 
+      <div class="info-quick-links">
+        <button type="button" class="info-link-btn" onclick="openInfoHub('support')">🛟 Support</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('about')">🏛️ About</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('earn')">📈 How to Earn</button>
+        <button type="button" class="info-link-btn" onclick="openInfoHub('terms')">📜 Terms &amp; Legal</button>
+      </div>
+
       <div class="homepage-ad-box" id="homeAdBox" style="min-height: 44px; margin-top: 6px;"></div>
     </div>
 
     <div class="well-click-target" onclick="joinWellPool()" title="Tap Doge Well Pool!"></div>
     <div id="waveBubble" class="wave-bubble">🌊 Doge Well mein 1 DOGE donate kro aur 10x jeeto! 🐕</div>
+  </div>
+
+  <!-- SITE INFO HUB MODAL: SUPPORT / ABOUT / HOW TO EARN / TERMS -->
+  <div id="infoHubModal" class="modal">
+    <div class="modal-content info-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="color: #f1c40f; font-size: 16px;">🐕 Doge Village Guide &amp; Legal Hub</h3>
+        <button type="button" class="btn btn-sound" style="width:auto; padding:4px 9px;" onclick="closeInfoHub()">✕</button>
+      </div>
+
+      <div class="info-tabs">
+        <button type="button" id="tabBtnSupport" class="info-tab-btn active" onclick="switchInfoTab('support')">🛟 Support</button>
+        <button type="button" id="tabBtnAbout" class="info-tab-btn" onclick="switchInfoTab('about')">🏛️ About</button>
+        <button type="button" id="tabBtnEarn" class="info-tab-btn" onclick="switchInfoTab('earn')">📈 How to Earn</button>
+        <button type="button" id="tabBtnTerms" class="info-tab-btn" onclick="switchInfoTab('terms')">📜 Terms</button>
+      </div>
+
+      <!-- 1. SUPPORT & CONTACT US -->
+      <div id="infoPanelSupport" class="info-section-card">
+        <h4>🛟 Support — Contact Us</h4>
+        <p>
+          If you face any issue with Ludo matches, disconnections, faucet claims, balance updates,
+          or payout requests, use the <b>Contact Us</b> options below:
+        </p>
+        <ul>
+          <li><b>Support Email:</b> <span id="supportEmailText" style="color:#2ed573; font-weight:700;">support@dogevillage.game</span></li>
+          <li><b>Response Target:</b> Within 24–48 hours on standard support tickets.</li>
+          <li><b>Include in Message:</b> Your username/email, approximate time (UTC/local), and room/error details.</li>
+        </ul>
+
+        <div class="contact-box">
+          <div style="font-weight:800; color:#f1c40f; margin-bottom:4px;">📩 Quick Contact Us Form</div>
+          <input type="text" id="contactSubjectInput" placeholder="Issue type (e.g. Ludo Match, Faucet, Withdraw)">
+          <textarea id="contactMessageInput" rows="3" placeholder="Write your message or issue details here..."></textarea>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px;">
+            <button type="button" class="btn btn-ludo" onclick="submitContactUsForm()">📨 Send / Open Mail</button>
+            <button type="button" class="btn btn-sound" onclick="copySupportDetails()">📋 Copy Support Info</button>
+          </div>
+          <div id="contactFeedback" style="font-size:10.5px; color:#2ed573; margin-top:6px; min-height:14px;"></div>
+        </div>
+      </div>
+
+      <!-- 2. ABOUT (PURPOSE + DESIGN STRUCTURE) -->
+      <div id="infoPanelAbout" class="info-section-card" style="display:none;">
+        <h4>🏛️ About Doge Village — Purpose &amp; Design Structure</h4>
+        <p>
+          <b>Purpose (Maqsad):</b> Doge Village is an interactive mini-game and micro-reward village
+          built around Classic 4-Player Ludo, an ad-supported faucet, and a community Doge Well pool.
+          Our goal is fast, lightweight browser gameplay with transparent tier rules and instant balance tracking.
+        </p>
+        <ul style="margin-top:8px;">
+          <li><b>Visual &amp; UI Layer:</b> Full-viewport interactive village backdrop, floating wallet/stats dashboard, responsive mobile drawer, and modal game stages.</li>
+          <li><b>Game Engine Layer:</b> HTML5 Canvas 15×15 Ludo board renderer, turn timer (30s per turn), dice animation, token stack badges, safe stars, captures, and fireworks win screen.</li>
+          <li><b>Audio Layer:</b> Zero-dependency Web Audio API sound effects for dice rolls, moves, bonus turns, captures, and match victory.</li>
+          <li><b>Backend &amp; Data Layer:</b> Supabase Auth for accounts, PostgreSQL/RPC functions for balance precision (`numeric(20,8)`), faucet rewards, match entry/win settlement, and room state.</li>
+        </ul>
+      </div>
+
+      <!-- 3. HOW TO EARN (COMPLETE STRATEGY) -->
+      <div id="infoPanelEarn" class="info-section-card" style="display:none;">
+        <h4>📈 How to Earn — Complete Strategy</h4>
+        <p>
+          You can build and manage your DogeSatoshi / DOGE balance using three core loops:
+        </p>
+        <ul style="margin-top:6px;">
+          <li><b>Step 1 — Starter Faucet Loop:</b> Open <b>Claim Faucet</b>, complete the human check &amp; math captcha, open the sponsor ad, and stay through the <b>15s</b> timer to earn <b>100 DogeSatoshi (0.00000100 DOGE)</b>.</li>
+          <li><b>Step 2 — 4-Tier Ludo Strategy:</b>
+            <ul>
+              <li><b>Tier 1 (Starter):</b> 100 Satoshi entry. Waiting the full 30s gives <b>350 Satoshi</b> win; skipping immediately with bots gives <b>200 Satoshi</b> win.</li>
+              <li><b>Tiers 2–4 (Bronze / Silver / Gold):</b> 1,000 / 10k / 100k Satoshi entry with <b>3.5x</b> payout (3,500 / 35k / 350k Satoshi) on real-player tables.</li>
+            </ul>
+          </li>
+          <li><b>Step 3 — Gameplay &amp; Bankroll Strategy:</b> Prioritize bringing tokens out on 6s, land on ★ safe squares when exposed, capture opponent tokens for bonus rolls, and avoid over-entering high tiers before building a cushion.</li>
+          <li><b>Step 4 — Doge Well &amp; Loan Discipline:</b> Only join the 1 DOGE Well pool when your balance comfortably supports it, and repay any borrowed loan early so debt does not pile up.</li>
+        </ul>
+      </div>
+
+      <!-- 4. TERMS & CONDITIONS + LEGAL LAWS & ORDER -->
+      <div id="infoPanelTerms" class="info-section-card" style="display:none;">
+        <h4>📜 Terms &amp; Conditions + Legal Laws &amp; Order</h4>
+        <ul>
+          <li><b>Eligibility &amp; Account Responsibility:</b> You must be of legal age in your jurisdiction to use accounts, rewards, or promotional features. Keep your login credentials secure; you are responsible for activity under your account.</li>
+          <li><b>Fair Play &amp; Anti-Abuse:</b> Multi-accounting, automated scripts/bots to farm faucets, tampering with timers/RPC calls, or abusive behavior is strictly prohibited and may result in reward forfeiture or account restriction.</li>
+          <li><b>Rewards, Balances &amp; No Financial Guarantee:</b> Faucet claims, game rewards, pool queues, and promotional features are subject to system availability, cooldowns, and fair-use limits. Nothing on this site is financial or investment advice.</li>
+          <li><b>Local Laws &amp; Order Compliance:</b> All users must comply with applicable local, national, and international laws, including digital/online gaming, tax, anti-fraud, and cyber laws in their place of residence. If online reward games or digital tokens are restricted where you live, do not participate.</li>
+          <li><b>Liability &amp; Updates:</b> The platform is provided "as is" without warranties against network drops, third-party ad/sponsor behavior, or maintenance downtime. Terms may be updated periodically.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn btn-ludo" onclick="closeInfoHub()">✓ Close</button>
+    </div>
   </div>
 
   <!-- AUTH MODAL -->
@@ -970,6 +1176,7 @@
   <script>
     const SUPABASE_URL = 'https://sikhfrebddmqafxpciiy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
+    const SUPPORT_EMAIL = 'support@dogevillage.game';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const MONETAG_DIRECT_LINK_URL = 'https://uplcm.com/4/12380559';
@@ -977,6 +1184,92 @@
 
     function getSponsorDirectLinkUrl() {
       return (MONETAG_DIRECT_LINK_URL || '').trim();
+    }
+
+    // ==========================================
+    // INFO HUB (SUPPORT / ABOUT / EARN / TERMS)
+    // ==========================================
+    function switchInfoTab(tabKey) {
+      const panels = {
+        support: 'infoPanelSupport',
+        about: 'infoPanelAbout',
+        earn: 'infoPanelEarn',
+        terms: 'infoPanelTerms'
+      };
+      const buttons = {
+        support: 'tabBtnSupport',
+        about: 'tabBtnAbout',
+        earn: 'tabBtnEarn',
+        terms: 'tabBtnTerms'
+      };
+
+      Object.keys(panels).forEach((key) => {
+        const panelEl = document.getElementById(panels[key]);
+        const btnEl = document.getElementById(buttons[key]);
+        if (panelEl) panelEl.style.display = (key === tabKey) ? 'block' : 'none';
+        if (btnEl) btnEl.classList.toggle('active', key === tabKey);
+      });
+    }
+
+    function openInfoHub(tabKey = 'support') {
+      const emailEl = document.getElementById('supportEmailText');
+      if (emailEl) emailEl.innerText = SUPPORT_EMAIL;
+      const fb = document.getElementById('contactFeedback');
+      if (fb) fb.innerText = '';
+      switchInfoTab(tabKey);
+      document.getElementById('infoHubModal').style.display = 'flex';
+    }
+
+    function closeInfoHub() {
+      document.getElementById('infoHubModal').style.display = 'none';
+    }
+
+    function submitContactUsForm() {
+      const subj = (document.getElementById('contactSubjectInput')?.value || 'Doge Village Support').trim();
+      const body = (document.getElementById('contactMessageInput')?.value || '').trim();
+      const fb = document.getElementById('contactFeedback');
+
+      if (!body) {
+        if (fb) {
+          fb.style.color = '#ff4757';
+          fb.innerText = '⚠️ Please enter your message before sending.';
+        }
+        return;
+      }
+
+      const userTag = currentUser ? `User: ${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'User: Guest';
+      const fullBody = `${body}\n\n---\n${userTag}`;
+      const mailtoLink = `mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(fullBody)}`;
+
+      try {
+        window.location.href = mailtoLink;
+      } catch (_) {}
+
+      if (fb) {
+        fb.style.color = '#2ed573';
+        fb.innerText = `✅ Support message ready for ${SUPPORT_EMAIL}. If your mail app did not open, use Copy Support Info.`;
+      }
+    }
+
+    async function copySupportDetails() {
+      const subj = (document.getElementById('contactSubjectInput')?.value || 'Doge Village Support').trim();
+      const body = (document.getElementById('contactMessageInput')?.value || '').trim();
+      const userTag = currentUser ? `${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'Guest';
+      const summary = `Support Email: ${SUPPORT_EMAIL}\nAccount: ${userTag}\nSubject: ${subj}\nMessage: ${body || '(No message typed)'}`;
+      const fb = document.getElementById('contactFeedback');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (fb) {
+          fb.style.color = '#2ed573';
+          fb.innerText = '📋 Support details copied to clipboard!';
+        }
+      } catch (_) {
+        if (fb) {
+          fb.style.color = '#ffeaa7';
+          fb.innerText = `Contact us at: ${SUPPORT_EMAIL}`;
+        }
+      }
     }
 
     const LUDO_TIERS = {
