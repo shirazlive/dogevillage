@@ -952,12 +952,6 @@
 
     let selectedTier = 1;
 
-    // Banner slots across all 4 places:
-    // 1. Home page (#homeAdBox)
-    // 2. Claim Faucet modal (#faucetAdSlot)
-    // 3. Play Ludo 30s waiting lobby (#lobbyAdSlot)
-    // 4. Ludo gameplay board (#gameplayAdSlot)
-    // Uses Monetag In-Page Push (Zone 12380101 in <head>) without redirecting back to mydogevillage.com.
     function createBannerElement() {
       const directUrl = getSponsorDirectLinkUrl();
       if (directUrl) {
@@ -1109,6 +1103,7 @@
     let lobbyPollInterval = null;
     let activeRoomId = null;
     let abandonedRoomIds = new Set();
+    let hasPlayedAnyMatchBefore = false;
     let botFillInProgress = false;
     let skippedTimerWithBots = false;
 
@@ -1702,11 +1697,49 @@
       }
     }
 
+    function resetAllMatchAndLobbyState() {
+      clearLobbyTimers();
+      if (turnClockInterval) {
+        clearInterval(turnClockInterval);
+        turnClockInterval = null;
+      }
+      if (roomSyncPollInterval) {
+        clearInterval(roomSyncPollInterval);
+        roomSyncPollInterval = null;
+      }
+      ludoRunning = false;
+      activeRoomId = null;
+      botFillInProgress = false;
+      skippedTimerWithBots = false;
+      botActionBusy = false;
+      isRollingLocally = false;
+      isPushingState = false;
+      waitingForTokenClick = false;
+      movableTokenIndices = [];
+      winHandledForRoom = false;
+      lastStateSignature = "";
+      lastBannerText = "";
+      lastHintText = "";
+      lastTimerText = "";
+      seatsState = [];
+      mySeatIndex = 0;
+      tokens = [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]];
+      currentTurn = 0;
+      diceValue = 0;
+      sixCount = 0;
+      turnStartedAtMs = Date.now();
+
+      const countdownEl = document.getElementById('lobbyCountdown');
+      if (countdownEl) countdownEl.innerText = "30";
+      const diceBox = document.getElementById('diceBox');
+      if (diceBox) diceBox.innerText = "🎲";
+      const timerBadge = document.getElementById('timerBadge');
+      if (timerBadge) timerBadge.innerText = "⏳ Turn Time Left: 30s";
+    }
+
     async function cancelLobbyMatchmaking() {
       const roomToCancel = activeRoomId;
-      clearLobbyTimers();
-      botFillInProgress = false;
-      activeRoomId = null;
+      resetAllMatchAndLobbyState();
       unmountAdBanner('lobbyAdSlot');
       document.getElementById('lobbyModal').style.display = 'none';
 
@@ -1782,6 +1815,13 @@
     async function startLudoMatch(tierId = 1) {
       if (!currentUser) return openAuthFromWelcome();
 
+      // Always reset all previous room/lobby/timer state so every new game starts completely fresh like first time
+      if (roomChannel) {
+        try { await db.removeChannel(roomChannel); } catch (_) {}
+        roomChannel = null;
+      }
+      resetAllMatchAndLobbyState();
+
       const cfg = LUDO_TIERS[tierId] || LUDO_TIERS[1];
       selectedTier = cfg.id;
 
@@ -1793,21 +1833,12 @@
 
       const playBtn = document.getElementById('playLudoBtn');
       if (playBtn) playBtn.disabled = true;
-      botFillInProgress = false;
-      skippedTimerWithBots = false;
 
-      const { data: roomData, error: roomError } = await db.rpc('join_or_create_room', {
-        p_tier: cfg.id
-      });
+      let candidateRoomId = null;
+      let playerCountInLobby = 1;
+      const uname = getDisplayUsername(currentUser, playerData);
 
-      if (roomError || !roomData || !roomData.success) {
-        if (playBtn) playBtn.disabled = false;
-        return alert("Matchmaking Error: " + (roomError?.message || roomData?.message || "Could not join room"));
-      }
-
-      let candidateRoomId = roomData.room_id;
-
-      // Helper: Check if a room already reached 4 players or is locked/active (must never allow re-entry or 5th-player fill)
+      // Helper: Check if a room already reached 4 players, is locked/active, or was abandoned by this user
       async function isRoomLockedOrAbandoned(rId) {
         if (!rId) return true;
         if (abandonedRoomIds.has(rId)) return true;
@@ -1843,37 +1874,57 @@
         return false;
       }
 
-      if (await isRoomLockedOrAbandoned(candidateRoomId)) {
-        abandonedRoomIds.add(candidateRoomId);
+      // If user already played or left a previous game, create a completely isolated fresh room with full 30s timer
+      if (hasPlayedAnyMatchBefore || abandonedRoomIds.size > 0) {
+        candidateRoomId = `room_t${cfg.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         try {
-          await db.from('match_lobby')
-            .delete()
-            .eq('room_id', candidateRoomId)
-            .eq('user_id', currentUser.id);
-
-          const { data: retryRoom, error: retryErr } = await db.rpc('join_or_create_room', {
-            p_tier: cfg.id
+          await db.from('match_lobby').insert({
+            room_id: candidateRoomId,
+            user_id: currentUser.id,
+            username: uname,
+            is_bot: false,
+            status: 'waiting',
+            joined_at: new Date().toISOString()
           });
+        } catch (_) {}
+      } else {
+        const { data: roomData, error: roomError } = await db.rpc('join_or_create_room', {
+          p_tier: cfg.id
+        });
 
-          if (!retryErr && retryRoom?.success && retryRoom.room_id && !(await isRoomLockedOrAbandoned(retryRoom.room_id))) {
-            candidateRoomId = retryRoom.room_id;
-          } else {
-            // Force a fresh isolated room ID if matchmaking returned a locked 4-player room
-            const freshRoomId = `room_t${cfg.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            const uname = getDisplayUsername(currentUser, playerData);
+        if (roomError || !roomData || !roomData.success) {
+          if (playBtn) playBtn.disabled = false;
+          return alert("Matchmaking Error: " + (roomError?.message || roomData?.message || "Could not join room"));
+        }
+
+        candidateRoomId = roomData.room_id;
+        playerCountInLobby = roomData.player_count || 1;
+
+        if (await isRoomLockedOrAbandoned(candidateRoomId)) {
+          abandonedRoomIds.add(candidateRoomId);
+          try {
+            await db.from('match_lobby')
+              .delete()
+              .eq('room_id', candidateRoomId)
+              .eq('user_id', currentUser.id);
+          } catch (_) {}
+
+          candidateRoomId = `room_t${cfg.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          playerCountInLobby = 1;
+          try {
             await db.from('match_lobby').insert({
-              room_id: freshRoomId,
+              room_id: candidateRoomId,
               user_id: currentUser.id,
               username: uname,
               is_bot: false,
               status: 'waiting',
               joined_at: new Date().toISOString()
             });
-            candidateRoomId = freshRoomId;
-          }
-        } catch (_) {}
+          } catch (_) {}
+        }
       }
 
+      hasPlayedAnyMatchBefore = true;
       activeRoomId = candidateRoomId;
 
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
@@ -1888,7 +1939,8 @@
 
       await loadPlayerWallet();
 
-      let secondsLeft = typeof roomData.seconds_left === 'number' ? roomData.seconds_left : (cfg.allowBots ? 30 : 120);
+      // Always start with a full fresh waiting timer (30s for Starter tier, 120s for real-only tiers)
+      let secondsLeft = cfg.allowBots ? 30 : 120;
 
       let { data: players } = await db
         .from('match_lobby')
@@ -1896,8 +1948,16 @@
         .eq('room_id', activeRoomId)
         .order('joined_at', { ascending: true });
 
-      if (roomData.status === 'playing' || (players && players.length >= 4)) {
-        await initOrJoinSharedRoom(activeRoomId, players || []);
+      const currentPlayers = players && players.length > 0 ? players : [{
+        user_id: currentUser.id,
+        username: uname,
+        is_bot: false,
+        status: 'waiting',
+        joined_at: new Date().toISOString()
+      }];
+
+      if (!cfg.allowBots && currentPlayers.length >= 4) {
+        await initOrJoinSharedRoom(activeRoomId, currentPlayers);
         return;
       }
 
@@ -1910,27 +1970,28 @@
       const botsNowBtn = document.getElementById('startWithBotsNowBtn');
 
       lobbyTitle.innerText = `🔎 ${cfg.name}`;
-      countdownEl.innerText = secondsLeft;
+      countdownEl.innerText = String(secondsLeft);
 
       if (cfg.allowBots) {
-        statusTextEl.innerText = `Real players joined: ${roomData.player_count}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
+        statusTextEl.innerText = `Real players joined: ${Math.max(1, playerCountInLobby)}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
         ruleNoteEl.innerHTML = `Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
         botsNowBtn.style.display = 'block';
       } else {
-        statusTextEl.innerText = `Real players joined: ${roomData.player_count}/4. Waiting for 4 real players (No Bots on this table)...`;
+        statusTextEl.innerText = `Real players joined: ${Math.max(1, playerCountInLobby)}/4. Waiting for 4 real players (No Bots on this table)...`;
         ruleNoteEl.innerHTML = `Entry: <b>${cfg.entryLabel}</b> • Winner takes <b>${cfg.winLabel}</b> (100% Real Players)`;
         botsNowBtn.style.display = 'none';
       }
 
-      renderLobbyPlayers(players);
+      renderLobbyPlayers(currentPlayers);
       mountAdBanner('lobbyAdSlot');
       lobbyModal.style.display = 'flex';
 
       lobbyCountdownInterval = setInterval(async () => {
         secondsLeft -= 1;
         if (secondsLeft > 0) {
-          countdownEl.innerText = secondsLeft;
+          countdownEl.innerText = String(secondsLeft);
         } else {
+          countdownEl.innerText = "0";
           if (cfg.allowBots) {
             await fillBotsAndEnterRoom(false);
           } else {
@@ -1941,7 +2002,7 @@
       }, 1000);
 
       lobbyPollInterval = setInterval(async () => {
-        if (botFillInProgress) return;
+        if (botFillInProgress || !activeRoomId) return;
         const { data: polledPlayers, error: pollErr } = await db
           .from('match_lobby')
           .select('user_id, username, is_bot, status, joined_at')
@@ -1954,8 +2015,7 @@
         statusTextEl.innerText = `Real players in room: ${realCount}/4`;
         renderLobbyPlayers(polledPlayers);
 
-        const isFullOrPlaying = polledPlayers.some(p => p.status === 'playing') || polledPlayers.length >= 4;
-        if (isFullOrPlaying) {
+        if (!cfg.allowBots && realCount >= 4) {
           clearLobbyTimers();
           await initOrJoinSharedRoom(activeRoomId, polledPlayers);
         }
@@ -2522,17 +2582,18 @@
 
     async function leaveGameDuringMatch() {
       const roomToLeave = activeRoomId;
+      hasPlayedAnyMatchBefore = true;
+
       if (roomToLeave) {
         abandonedRoomIds.add(roomToLeave);
         try {
           await db.from('match_lobby')
-            .update({ status: 'playing', is_bot: true })
+            .delete()
             .eq('room_id', roomToLeave)
             .eq('user_id', currentUser?.id || '');
         } catch (_) {}
       }
       if (roomToLeave && seatsState[mySeatIndex]) {
-        const prevSeat = seatsState[mySeatIndex];
         seatsState = seatsState.map((s, idx) => idx === mySeatIndex ? {
           ...s,
           user_id: null,
@@ -2543,27 +2604,21 @@
         } : s);
 
         const wasMyTurn = (currentTurn === mySeatIndex);
-        await db.from('match_rooms').update({
-          seats: seatsState,
-          turn_started_at: wasMyTurn ? new Date().toISOString() : undefined,
-          updated_at: new Date().toISOString()
-        }).eq('room_id', roomToLeave);
+        try {
+          await db.from('match_rooms').update({
+            seats: seatsState,
+            turn_started_at: wasMyTurn ? new Date().toISOString() : undefined,
+            updated_at: new Date().toISOString()
+          }).eq('room_id', roomToLeave);
+        } catch (_) {}
       }
 
-      ludoRunning = false;
-      waitingForTokenClick = false;
-      isRollingLocally = false;
-      isPushingState = false;
-      botActionBusy = false;
-      movableTokenIndices = [];
-      activeRoomId = null;
-      clearInterval(turnClockInterval);
-      clearInterval(roomSyncPollInterval);
-      clearLobbyTimers();
       if (roomChannel) {
         await db.removeChannel(roomChannel);
         roomChannel = null;
       }
+
+      resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
       alert("🚪 You left the match. An Auto-Bot has taken your seat.");
