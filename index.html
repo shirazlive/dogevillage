@@ -264,6 +264,60 @@
       overflow-y: auto;
     }
 
+    #winResultModal {
+      z-index: 250;
+      background: rgba(0,0,0,0.72);
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 240;
+      display: none;
+    }
+
+    .win-card {
+      background: linear-gradient(160deg, rgba(52, 32, 12, 0.98), rgba(24, 16, 8, 0.98));
+      border: 2px solid #f1c40f;
+      border-radius: 16px;
+      padding: 20px 18px;
+      width: 94%;
+      max-width: 380px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.9), 0 0 25px rgba(241, 196, 15, 0.35);
+      animation: popInCard 0.24s ease-out;
+    }
+
+    @keyframes popInCard {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .win-amount-box {
+      background: rgba(46, 213, 115, 0.14);
+      border: 1.5px solid #2ed573;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .win-amount-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #2ed573;
+      margin-top: 3px;
+    }
+
+    .win-balance-line {
+      font-size: 12px;
+      color: #ffeaa7;
+      margin-bottom: 14px;
+    }
+
     .modal-content {
       background: rgba(43, 29, 14, 0.96);
       padding: 16px;
@@ -637,6 +691,8 @@
 </head>
 <body>
 
+  <canvas id="fireworksCanvas"></canvas>
+
   <div class="village-fullscreen">
 
     <div id="welcomeScreen" class="welcome-banner-card">
@@ -880,6 +936,26 @@
     </div>
   </div>
 
+  <!-- WIN & DEPOSIT POPUP MODAL -->
+  <div id="winResultModal" class="modal">
+    <div class="win-card">
+      <div style="font-size: 38px; line-height: 1; margin-bottom: 6px;">🎆🏆🎆</div>
+      <h2 id="winResultTitle" style="color: #f1c40f; font-size: 19px; margin-bottom: 4px;">YOU WON THE MATCH!</h2>
+      <p id="winResultSubtitle" style="font-size: 12px; color: #f5ebd6;">Reward has been deposited to your balance.</p>
+
+      <div id="winDepositBox" class="win-amount-box">
+        <div style="font-size: 10.5px; color: #ffeaa7; text-transform: uppercase; letter-spacing: 0.6px;">Deposited Reward</div>
+        <div id="winAmountText" class="win-amount-val">+0.00000350 DOGE</div>
+      </div>
+
+      <div id="winBalanceText" class="win-balance-line">Current Balance: 0.00000000 DOGE</div>
+
+      <button type="button" class="btn btn-ludo" style="padding: 10px 14px; font-size: 13px;" onclick="backToHomeFromWinModal()">
+        🏠 Back to Home
+      </button>
+    </div>
+  </div>
+
   <!-- WITHDRAW MODAL -->
   <div id="withdrawModal" class="modal">
     <div class="modal-content">
@@ -950,6 +1026,154 @@
     const FAUCET_COOLDOWN_MS = 60000;
 
     let selectedTier = 1;
+
+    // ==========================================
+    // FIREWORKS ANIMATION ENGINE
+    // ==========================================
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwParticles = [];
+    let fwRafId = null;
+    let fwBurstInterval = null;
+    let fwStopTimeout = null;
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeFireworksCanvas);
+
+    function spawnFireworkBurst() {
+      const w = fwCanvas.width || window.innerWidth;
+      const h = fwCanvas.height || window.innerHeight;
+      const originX = w * (0.2 + Math.random() * 0.6);
+      const originY = h * (0.18 + Math.random() * 0.36);
+      const palette = ['#f1c40f', '#2ed573', '#ff4757', '#1e90ff', '#ff9ff3', '#ffa502'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 34;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 4.5;
+        fwParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.015 + Math.random() * 0.012,
+          radius: 2.2 + Math.random() * 2.2,
+          color
+        });
+      }
+    }
+
+    function renderFireworksFrame() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.065;
+        p.vx *= 0.99;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = Math.max(0, p.alpha);
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fwCtx.fillStyle = p.color;
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      if (fwParticles.length > 0 || fwBurstInterval) {
+        fwRafId = requestAnimationFrame(renderFireworksFrame);
+      } else {
+        fwCanvas.style.display = 'none';
+      }
+    }
+
+    function startFireworks(durationMs = 4500) {
+      stopFireworks();
+      resizeFireworksCanvas();
+      fwCanvas.style.display = 'block';
+      spawnFireworkBurst();
+      setTimeout(spawnFireworkBurst, 220);
+
+      fwBurstInterval = setInterval(() => {
+        spawnFireworkBurst();
+      }, 520);
+
+      renderFireworksFrame();
+
+      fwStopTimeout = setTimeout(() => {
+        if (fwBurstInterval) {
+          clearInterval(fwBurstInterval);
+          fwBurstInterval = null;
+        }
+      }, durationMs);
+    }
+
+    function stopFireworks() {
+      if (fwBurstInterval) {
+        clearInterval(fwBurstInterval);
+        fwBurstInterval = null;
+      }
+      if (fwStopTimeout) {
+        clearTimeout(fwStopTimeout);
+        fwStopTimeout = null;
+      }
+      if (fwRafId) {
+        cancelAnimationFrame(fwRafId);
+        fwRafId = null;
+      }
+      fwParticles = [];
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      fwCanvas.style.display = 'none';
+    }
+
+    function openWinDepositModal(isWinner, creditedAmt, winnerName, currentBal) {
+      const titleEl = document.getElementById('winResultTitle');
+      const subEl = document.getElementById('winResultSubtitle');
+      const depositBox = document.getElementById('winDepositBox');
+      const amtEl = document.getElementById('winAmountText');
+      const balEl = document.getElementById('winBalanceText');
+
+      if (isWinner) {
+        titleEl.innerText = 'YOU WON THE MATCH!';
+        subEl.innerText = 'Reward has been deposited to your wallet balance.';
+        depositBox.style.display = 'block';
+        amtEl.innerText = `+${Number(creditedAmt).toFixed(8)} DOGE`;
+        balEl.innerText = `Updated Balance: ${Number(currentBal).toFixed(8)} DOGE`;
+        startFireworks(5000);
+      } else {
+        titleEl.innerText = 'MATCH FINISHED';
+        subEl.innerText = `Winner: ${winnerName}`;
+        depositBox.style.display = 'none';
+        balEl.innerText = `Current Balance: ${Number(currentBal).toFixed(8)} DOGE`;
+      }
+
+      document.getElementById('winResultModal').style.display = 'flex';
+    }
+
+    async function backToHomeFromWinModal() {
+      stopFireworks();
+      document.getElementById('winResultModal').style.display = 'none';
+      resetAllMatchAndLobbyState();
+      unmountAdBanner('gameplayAdSlot');
+      document.getElementById('ludoModal').style.display = 'none';
+      toggleMobileDashboard(false);
+      await loadPlayerWallet();
+      await fetchWellPool();
+    }
 
     function createBannerElement() {
       const directUrl = getSponsorDirectLinkUrl();
@@ -1842,7 +2066,6 @@
       hasPlayedAnyMatchBefore = true;
       activeRoomId = candidateRoomId;
 
-      // Exact matching signature with SQL: pay_ludo_entry(p_room_id text, p_entry_fee numeric)
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
         p_room_id: activeRoomId,
         p_entry_fee: cfg.entryFee
@@ -2015,31 +2238,6 @@
       return 0;
     }
 
-    async function reclaimMyAutoBotSeatIfNeeded(triggerReason = "click") {
-      if (!ludoRunning || !currentUser || mySeatIndex < 0) return false;
-      const mySeat = seatsState[mySeatIndex];
-      if (!mySeat || mySeat.left_by_user) return false;
-      if (!mySeat.auto_bot && !mySeat.is_bot) return false;
-
-      const restoredName = mySeat.original_username || getDisplayUsername(currentUser, playerData);
-      seatsState = seatsState.map((s, idx) => idx === mySeatIndex ? {
-        ...s,
-        user_id: currentUser.id,
-        original_user_id: currentUser.id,
-        original_username: restoredName,
-        username: restoredName,
-        is_bot: false,
-        auto_bot: false,
-        left_by_user: false
-      } : s);
-
-      botActionBusy = false;
-      logLudo(`🙋 ${restoredName} is back (${triggerReason}) -> Auto-Bot deactivated!`);
-      updateTurnUI();
-      drawBoard();
-      return true;
-    }
-
     async function initOrJoinSharedRoom(roomId, lobbyPlayers) {
       clearLobbyTimers();
       botFillInProgress = false;
@@ -2169,6 +2367,8 @@
         abandonedRoomIds.add(roomToLeave);
       }
 
+      stopFireworks();
+      document.getElementById('winResultModal').style.display = 'none';
       resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
@@ -2527,7 +2727,6 @@
     async function creditWinnerBalance(roomId, rewardAmt) {
       if (!currentUser || !roomId) return null;
 
-      // Exact matching signature with SQL: claim_ludo_win(p_room_id text, p_reward numeric)
       const { data, error } = await db.rpc('claim_ludo_win', {
         p_room_id: roomId,
         p_reward: rewardAmt
@@ -2561,13 +2760,12 @@
 
         const winRes = await creditWinnerBalance(finishedRoomId, rewardToCredit);
         const creditedAmt = winRes?.reward ? Number(winRes.reward) : rewardToCredit;
-        unmountAdBanner('gameplayAdSlot');
-        alert(`🏆 Victory! +${creditedAmt.toFixed(8)} DOGE credited! Balance: ${Number(playerData.playable_balance).toFixed(8)} DOGE`);
+        const latestBal = winRes?.new_balance !== undefined ? Number(winRes.new_balance) : Number(playerData.playable_balance);
+        openWinDepositModal(true, creditedAmt, winnerName, latestBal);
       } else {
         playerStats.streak = 0;
         savePlayerStats();
-        unmountAdBanner('gameplayAdSlot');
-        alert(`🏆 Match Finished! Winner: ${winnerName}`);
+        openWinDepositModal(false, 0, winnerName, Number(playerData.playable_balance));
       }
     }
 
