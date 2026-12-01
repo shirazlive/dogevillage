@@ -935,7 +935,7 @@
         <ul style="margin-top:8px;">
           <li><b>Visual &amp; UI Layer:</b> Full-viewport interactive village backdrop, floating wallet/stats dashboard, responsive mobile drawer, and modal game stages.</li>
           <li><b>Game Engine Layer:</b> HTML5 Canvas 15×15 Ludo board renderer, turn timer (30s per turn with Auto-Bot fallback), dice animation, token stack badges, safe stars, captures, and fireworks win screen.</li>
-          <li><b>Backend &amp; Data Layer:</b> Supabase Auth, PostgreSQL/RPC matchmaking (`join_or_create_room`, `fill_bots_and_start`), and Realtime sync via `match_lobby` &amp; `match_rooms`.</li>
+          <li><b>Backend &amp; Data Layer:</b> Supabase Auth, PostgreSQL/RPC matchmaking (`join_or_create_room`, `fill_bots_and_start`), Realtime sync via `match_lobby` &amp; `match_rooms`, and instant FaucetPay Edge Function payouts (`faucetpay-withdraw`).</li>
         </ul>
       </div>
 
@@ -1588,7 +1588,7 @@
     }
 
     let currentUser = null;
-    let playerData = { playable_balance: 0, loan_debt: 0 };
+    let playerData = { playable_balance: 0, loan_debt: 0, faucetpay_email: '' };
     let poolCount = "...";
 
     let faucetTimerInterval = null;
