@@ -2295,10 +2295,16 @@
 
       if (submitBtn) submitBtn.disabled = true;
       try {
+        const amountSatoshis = Math.round(amountToWithdraw * 100000000);
         const { data, error } = await db.functions.invoke('faucetpay-withdraw', {
           body: {
             faucetpay_email: email,
-            amount: amountToWithdraw
+            email: email,
+            amount: amountToWithdraw,
+            amount_doge: amountToWithdraw,
+            amount_satoshi: amountSatoshis,
+            amount_satoshis: amountSatoshis,
+            satoshis: amountSatoshis
           }
         });
 
