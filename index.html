@@ -869,7 +869,7 @@
         <button class="btn btn-well" onclick="joinWellPool()">🏊 Doge Well (1)</button>
         <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE</button>
         <button class="btn btn-repay" onclick="repayLoanManual()">💳 Repay Loan</button>
-        <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw</button>
+        <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw (10k Sat)</button>
         <button class="btn btn-logout btn-span-2" onclick="logoutUser()">🚪 Logout</button>
       </div>
 
@@ -944,7 +944,7 @@
         <ul>
           <li><b>Step 1 — Starter Faucet Loop:</b> Complete human check &amp; captcha, open sponsor ad, and wait <b>15s</b> to claim <b>100 DogeSatoshi (0.00000100 DOGE)</b>.</li>
           <li><b>Step 2 — 4-Tier Ludo Strategy:</b> Real players match together first on the same tier; Option 1 supports 30s real-player wait (350 Satoshi) or instant bot fill (200 Satoshi). Options 2–4 are real-player tables.</li>
-          <li><b>Step 3 — Doge Well &amp; Loan Discipline:</b> Manage balance carefully and repay any loan debt promptly.</li>
+          <li><b>Step 3 — Instant Zero-Fee Payout:</b> Once you reach <b>10,000 Doge Satoshis (0.00010000 DOGE)</b>, withdraw instantly to FaucetPay with 0 fees.</li>
         </ul>
       </div>
 
@@ -1147,10 +1147,12 @@
   <!-- WITHDRAW MODAL -->
   <div id="withdrawModal" class="modal">
     <div class="modal-content">
-      <h3 style="color: #f39c12; margin-bottom: 5px;">💸 FaucetPay Payout</h3>
-      <p style="font-size: 11px; color: #ccc;">Enter your registered FaucetPay email.</p>
+      <h3 style="color: #f39c12; margin-bottom: 5px;">💸 Instant FaucetPay Payout</h3>
+      <p style="font-size: 11px; color: #ccc;">
+        Minimum: <b>10,000 Doge Satoshis (0.00010000 DOGE)</b> • <b>0 Fees</b>
+      </p>
       <input type="email" id="faucetEmail" placeholder="Registered FaucetPay Email">
-      <button class="btn btn-ludo" style="margin-top: 5px;" onclick="submitWithdraw()">Withdraw Balance</button>
+      <button id="withdrawSubmitBtn" class="btn btn-ludo" style="margin-top: 5px;" onclick="submitWithdraw()">Withdraw Balance (0 Fee)</button>
       <button class="btn" style="background: #c0392b; margin-top: 6px;" onclick="closeWithdrawModal()">Cancel</button>
     </div>
   </div>
@@ -1163,6 +1165,7 @@
 
     const MONETAG_DIRECT_LINK_URL = 'https://uplcm.com/4/12380559';
     const SPONSOR_AD_SECONDS = 15;
+    const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
 
     function getSponsorDirectLinkUrl() {
       return (MONETAG_DIRECT_LINK_URL || '').trim();
@@ -2137,16 +2140,51 @@
 
     function openWithdrawModal() {
       if (!currentUser) return openAuthFromWelcome();
+      if (playerData?.faucetpay_email) {
+        document.getElementById('faucetEmail').value = playerData.faucetpay_email;
+      }
       document.getElementById('withdrawModal').style.display = 'flex';
     }
-    function closeWithdrawModal() { document.getElementById('withdrawModal').style.display = 'none'; }
 
-    function submitWithdraw() {
-      const email = document.getElementById('faucetEmail').value;
-      if (!email.includes('@')) return alert("Enter valid FaucetPay email!");
-      if (Number(playerData.playable_balance) < 1.0000) return alert("⚠️ Minimum withdrawal is 1.00 DOGE!");
-      alert(`✅ Payout Request Queued for ${email}!`);
-      closeWithdrawModal();
+    function closeWithdrawModal() {
+      document.getElementById('withdrawModal').style.display = 'none';
+    }
+
+    async function submitWithdraw() {
+      if (!currentUser) return openAuthFromWelcome();
+      const emailInput = document.getElementById('faucetEmail');
+      const submitBtn = document.getElementById('withdrawSubmitBtn');
+      const email = (emailInput?.value || '').trim();
+
+      if (!email || !email.includes('@')) {
+        return alert("Enter valid FaucetPay email!");
+      }
+
+      await loadPlayerWallet();
+      const bal = Number(playerData.playable_balance);
+      if (bal < MIN_WITHDRAW_DOGE) {
+        return alert("⚠️ Minimum withdrawal is 10,000 Doge Satoshis (0.00010000 DOGE)!");
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const { data, error } = await db.functions.invoke('faucetpay-withdraw', {
+          body: { faucetpay_email: email }
+        });
+
+        if (error || !data?.success) {
+          return alert("Withdraw Error: " + (error?.message || data?.message || "Payout failed"));
+        }
+
+        sfxWin();
+        alert(`✅ ${data.message}`);
+        closeWithdrawModal();
+        await loadPlayerWallet();
+      } catch (err) {
+        alert("Withdraw Error: " + (err?.message || String(err)));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
     // ==========================================
@@ -2423,7 +2461,6 @@
       activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
       await loadPlayerWallet();
 
-      // Join shared lobby room on Supabase so real players match together first
       let matchedRoomId = activeRoomId;
       let secondsLeft = cfg.allowBots ? 30 : 120;
       let initialStatus = 'waiting';
@@ -2483,7 +2520,6 @@
         return;
       }
 
-      // Subscribe to real-time lobby changes + poll every 1.5s
       lobbyChannel = db
         .channel(`lobby-${matchedRoomId}`)
         .on(
@@ -2745,7 +2781,6 @@
       mountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'flex';
 
-      // Check if match_rooms already exists for this room_id
       const { data: existingRoom } = await db
         .from('match_rooms')
         .select('*')
