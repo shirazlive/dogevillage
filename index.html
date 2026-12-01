@@ -1170,13 +1170,29 @@
 
   <!-- WITHDRAW MODAL -->
   <div id="withdrawModal" class="modal">
-    <div class="modal-content">
+    <div class="modal-content" style="max-width: 400px;">
       <h3 style="color: #f39c12; margin-bottom: 5px;">💸 Instant FaucetPay Payout</h3>
       <p style="font-size: 11px; color: #ccc;">
-        Minimum: <b>10,000 Doge Satoshis (0.00010000 DOGE)</b> • <b>0 Fees</b>
+        Min: <b>10,000 Sat (0.00010000 DOGE)</b> • Max: <b>Available Balance</b> • <b>0 Fees</b>
       </p>
+
+      <div id="withdrawAvailText" style="font-size: 11px; color: #ffeaa7; margin: 6px 0 4px; text-align: left;">
+        Available Balance: <b>0.00000000 DOGE</b>
+      </div>
+
       <input type="email" id="faucetEmail" placeholder="Registered FaucetPay Email">
-      <button id="withdrawSubmitBtn" class="btn btn-ludo" style="margin-top: 5px;" onclick="submitWithdraw()">Withdraw Balance (0 Fee)</button>
+
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+        <input type="number" id="withdrawAmountInput" step="0.00000001" min="0.00010000" placeholder="Amount in DOGE (e.g. 0.00010000)" style="flex: 1; margin: 0;">
+        <button type="button" class="btn btn-sound" style="width: auto; padding: 8px 9px; font-size: 10.5px;" onclick="setWithdrawMinAmount()">MIN</button>
+        <button type="button" class="btn btn-faucet" style="width: auto; padding: 8px 9px; font-size: 10.5px;" onclick="setWithdrawMaxAmount()">MAX</button>
+      </div>
+
+      <div style="font-size: 10px; color: #ddd; margin-top: 4px; text-align: left;">
+        Min: 0.00010000 DOGE (10,000 Sat) | Max: Your full playable balance
+      </div>
+
+      <button id="withdrawSubmitBtn" class="btn btn-ludo" style="margin-top: 8px;" onclick="submitWithdraw()">Withdraw Amount (0 Fee)</button>
       <button class="btn" style="background: #c0392b; margin-top: 6px;" onclick="closeWithdrawModal()">Cancel</button>
     </div>
   </div>
@@ -2200,10 +2216,46 @@
       await loadPlayerWallet();
     }
 
-    function openWithdrawModal() {
+    function refreshWithdrawBalanceUI() {
+      const bal = Math.max(0, Number(playerData?.playable_balance || 0));
+      const availEl = document.getElementById('withdrawAvailText');
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (availEl) {
+        availEl.innerHTML = `Available Balance: <b>${bal.toFixed(8)} DOGE</b>`;
+      }
+      if (amtInput) {
+        amtInput.max = bal.toFixed(8);
+      }
+    }
+
+    function setWithdrawMinAmount() {
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        amtInput.value = MIN_WITHDRAW_DOGE.toFixed(8);
+      }
+    }
+
+    function setWithdrawMaxAmount() {
+      const bal = Math.max(0, Number(playerData?.playable_balance || 0));
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        amtInput.value = bal.toFixed(8);
+      }
+    }
+
+    async function openWithdrawModal() {
       if (!currentUser) return openAuthFromWelcome();
       if (playerData?.faucetpay_email) {
         document.getElementById('faucetEmail').value = playerData.faucetpay_email;
+      }
+      await loadPlayerWallet();
+      refreshWithdrawBalanceUI();
+      const bal = Number(playerData?.playable_balance || 0);
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        if (!amtInput.value) {
+          amtInput.value = bal >= MIN_WITHDRAW_DOGE ? Math.min(bal, MIN_WITHDRAW_DOGE).toFixed(8) : MIN_WITHDRAW_DOGE.toFixed(8);
+        }
       }
       document.getElementById('withdrawModal').style.display = 'flex';
     }
@@ -2215,23 +2267,39 @@
     async function submitWithdraw() {
       if (!currentUser) return openAuthFromWelcome();
       const emailInput = document.getElementById('faucetEmail');
+      const amtInput = document.getElementById('withdrawAmountInput');
       const submitBtn = document.getElementById('withdrawSubmitBtn');
       const email = (emailInput?.value || '').trim();
+      const rawAmt = Number(amtInput?.value);
 
       if (!email || !email.includes('@')) {
         return alert("Enter valid FaucetPay email!");
       }
 
       await loadPlayerWallet();
+      refreshWithdrawBalanceUI();
       const bal = Number(playerData.playable_balance);
+
       if (bal < MIN_WITHDRAW_DOGE) {
         return alert("⚠️ Minimum withdrawal is 10,000 Doge Satoshis (0.00010000 DOGE)!");
+      }
+
+      if (!Number.isFinite(rawAmt) || rawAmt < MIN_WITHDRAW_DOGE) {
+        return alert(`⚠️ Minimum withdrawal amount is ${MIN_WITHDRAW_DOGE.toFixed(8)} DOGE (10,000 Satoshis)!`);
+      }
+
+      const amountToWithdraw = Number(rawAmt.toFixed(8));
+      if (amountToWithdraw > Number(bal.toFixed(8))) {
+        return alert(`⚠️ Amount exceeds your available balance (${bal.toFixed(8)} DOGE)!`);
       }
 
       if (submitBtn) submitBtn.disabled = true;
       try {
         const { data, error } = await db.functions.invoke('faucetpay-withdraw', {
-          body: { faucetpay_email: email }
+          body: {
+            faucetpay_email: email,
+            amount: amountToWithdraw
+          }
         });
 
         if (error || !data?.success) {
