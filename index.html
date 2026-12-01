@@ -2113,12 +2113,24 @@
 
     async function repayLoanManual() {
       if (!currentUser) return openAuthFromWelcome();
-      let debt = Number(playerData.loan_debt);
-      let balance = Number(playerData.playable_balance);
+
+      // Fetch latest balance & debt directly from Supabase before repaying
+      const { data: freshPlayer, error: fetchErr } = await db
+        .from('players')
+        .select('playable_balance, loan_debt')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (fetchErr || !freshPlayer) {
+        return alert("Error loading wallet: " + (fetchErr?.message || "Player record not found"));
+      }
+
+      const debt = Number(freshPlayer.loan_debt || 0);
+      const balance = Number(freshPlayer.playable_balance || 0);
 
       if (debt <= 0) return alert("You have no active loan debt to repay!");
 
-      let repayAmount = debt >= 1.0000 ? 1.0000 : debt;
+      const repayAmount = debt >= 1.0000 ? 1.0000 : debt;
 
       if (balance < repayAmount) {
         return alert(`⚠️ Insufficient balance! You need at least ${repayAmount.toFixed(4)} DOGE playable balance to repay this loan portion.`);
@@ -2127,12 +2139,25 @@
       const nextBalance = Number((balance - repayAmount).toFixed(8));
       const nextDebt = Number((debt - repayAmount).toFixed(8));
 
-      const { error } = await db.from('players').update({
-        playable_balance: nextBalance,
-        loan_debt: nextDebt
-      }).eq('id', currentUser.id);
+      const { data: updatedRows, error } = await db
+        .from('players')
+        .update({
+          playable_balance: nextBalance,
+          loan_debt: nextDebt
+        })
+        .eq('id', currentUser.id)
+        .select('playable_balance, loan_debt');
 
       if (error) return alert("Error updating database: " + error.message);
+
+      if (!updatedRows || updatedRows.length === 0) {
+        return alert("⚠️ Update blocked by Supabase RLS policy on 'players' table! Enable UPDATE for own row or use a repay_doge_loan RPC.");
+      }
+
+      playerData.playable_balance = updatedRows[0].playable_balance;
+      playerData.loan_debt = updatedRows[0].loan_debt;
+      document.getElementById('balance').innerText = Number(updatedRows[0].playable_balance).toFixed(8);
+      document.getElementById('debt').innerText = Number(updatedRows[0].loan_debt).toFixed(4);
 
       alert(`✅ Successfully repaid ${repayAmount.toFixed(4)} DOGE loan!`);
       await loadPlayerWallet();
