@@ -887,7 +887,7 @@
     <div id="waveBubble" class="wave-bubble">🌊 Doge Well mein 1 DOGE donate kro aur 10x jeeto! 🐕</div>
   </div>
 
-  <!-- SITE INFO HUB MODAL: SUPPORT / ABOUT / HOW TO EARN / TERMS -->
+  <!-- SITE INFO HUB MODAL -->
   <div id="infoHubModal" class="modal">
     <div class="modal-content info-modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -902,7 +902,6 @@
         <button type="button" id="tabBtnTerms" class="info-tab-btn" onclick="switchInfoTab('terms')">📜 Terms</button>
       </div>
 
-      <!-- 1. SUPPORT & CONTACT US -->
       <div id="infoPanelSupport" class="info-section-card">
         <h4>🛟 Support — Contact Us</h4>
         <p>
@@ -927,50 +926,33 @@
         </div>
       </div>
 
-      <!-- 2. ABOUT (PURPOSE + DESIGN STRUCTURE) -->
       <div id="infoPanelAbout" class="info-section-card" style="display:none;">
         <h4>🏛️ About Doge Village — Purpose &amp; Design Structure</h4>
         <p>
           <b>Purpose (Maqsad):</b> Doge Village is an interactive mini-game and micro-reward village
           built around Classic 4-Player Ludo, an ad-supported faucet, and a community Doge Well pool.
-          Our goal is fast, lightweight browser gameplay with transparent tier rules and instant balance tracking.
         </p>
         <ul style="margin-top:8px;">
           <li><b>Visual &amp; UI Layer:</b> Full-viewport interactive village backdrop, floating wallet/stats dashboard, responsive mobile drawer, and modal game stages.</li>
           <li><b>Game Engine Layer:</b> HTML5 Canvas 15×15 Ludo board renderer, turn timer (30s per turn with Auto-Bot fallback), dice animation, token stack badges, safe stars, captures, and fireworks win screen.</li>
-          <li><b>Audio Layer:</b> Zero-dependency Web Audio API sound effects for dice rolls, moves, bonus turns, captures, and match victory.</li>
-          <li><b>Backend &amp; Data Layer:</b> Supabase Auth for accounts, PostgreSQL/RPC functions for balance precision (`numeric(20,8)`), faucet rewards, match entry/win settlement, and room state.</li>
+          <li><b>Backend &amp; Data Layer:</b> Supabase Auth, PostgreSQL/RPC matchmaking (`join_or_create_room`, `fill_bots_and_start`), and Realtime sync via `match_lobby` &amp; `match_rooms`.</li>
         </ul>
       </div>
 
-      <!-- 3. HOW TO EARN (COMPLETE STRATEGY) -->
       <div id="infoPanelEarn" class="info-section-card" style="display:none;">
         <h4>📈 How to Earn — Complete Strategy</h4>
-        <p>
-          You can build and manage your DogeSatoshi / DOGE balance using three core loops:
-        </p>
-        <ul style="margin-top:6px;">
-          <li><b>Step 1 — Starter Faucet Loop:</b> Open <b>Claim Faucet</b>, complete the human check &amp; math captcha, open the sponsor ad, and stay through the <b>15s</b> timer to earn <b>100 DogeSatoshi (0.00000100 DOGE)</b>.</li>
-          <li><b>Step 2 — 4-Tier Ludo Strategy:</b>
-            <ul>
-              <li><b>Tier 1 (Starter):</b> 100 Satoshi entry. Waiting the full 30s gives <b>350 Satoshi</b> win; skipping immediately with bots gives <b>200 Satoshi</b> win.</li>
-              <li><b>Tiers 2–4 (Bronze / Silver / Gold):</b> 1,000 / 10k / 100k Satoshi entry with <b>3.5x</b> payout (3,500 / 35k / 350k Satoshi) on real-player tables.</li>
-            </ul>
-          </li>
-          <li><b>Step 3 — Gameplay &amp; Bankroll Strategy:</b> Prioritize bringing tokens out on 6s, land on ★ safe squares when exposed, capture opponent tokens for bonus rolls, and avoid over-entering high tiers before building a cushion.</li>
-          <li><b>Step 4 — Doge Well &amp; Loan Discipline:</b> Only join the 1 DOGE Well pool when your balance comfortably supports it, and repay any borrowed loan early so debt does not pile up.</li>
+        <ul>
+          <li><b>Step 1 — Starter Faucet Loop:</b> Complete human check &amp; captcha, open sponsor ad, and wait <b>15s</b> to claim <b>100 DogeSatoshi (0.00000100 DOGE)</b>.</li>
+          <li><b>Step 2 — 4-Tier Ludo Strategy:</b> Real players match together first on the same tier; Option 1 supports 30s real-player wait (350 Satoshi) or instant bot fill (200 Satoshi). Options 2–4 are real-player tables.</li>
+          <li><b>Step 3 — Doge Well &amp; Loan Discipline:</b> Manage balance carefully and repay any loan debt promptly.</li>
         </ul>
       </div>
 
-      <!-- 4. TERMS & CONDITIONS + LEGAL LAWS & ORDER -->
       <div id="infoPanelTerms" class="info-section-card" style="display:none;">
         <h4>📜 Terms &amp; Conditions + Legal Laws &amp; Order</h4>
         <ul>
-          <li><b>Eligibility &amp; Account Responsibility:</b> You must be of legal age in your jurisdiction to use accounts, rewards, or promotional features. Keep your login credentials secure; you are responsible for activity under your account.</li>
-          <li><b>Fair Play &amp; Anti-Abuse:</b> Multi-accounting, automated scripts/bots to farm faucets, tampering with timers/RPC calls, or abusive behavior is strictly prohibited and may result in reward forfeiture or account restriction.</li>
-          <li><b>Rewards, Balances &amp; No Financial Guarantee:</b> Faucet claims, game rewards, pool queues, and promotional features are subject to system availability, cooldowns, and fair-use limits. Nothing on this site is financial or investment advice.</li>
-          <li><b>Local Laws &amp; Order Compliance:</b> All users must comply with applicable local, national, and international laws, including digital/online gaming, tax, anti-fraud, and cyber laws in their place of residence. If online reward games or digital tokens are restricted where you live, do not participate.</li>
-          <li><b>Liability &amp; Updates:</b> The platform is provided "as is" without warranties against network drops, third-party ad/sponsor behavior, or maintenance downtime. Terms may be updated periodically.</li>
+          <li><b>Eligibility &amp; Fair Play:</b> Keep credentials safe; automated scripts, multi-accounting, or abuse is prohibited.</li>
+          <li><b>Local Laws &amp; Order:</b> Comply with all local, national, and international laws applicable in your jurisdiction.</li>
         </ul>
       </div>
 
@@ -999,7 +981,7 @@
     <div class="modal-content" style="max-width: 460px;">
       <h3 style="color: #f1c40f; margin-bottom: 4px;">🎲 Choose Your Ludo Table</h3>
       <p style="font-size: 11.5px; color: #f5ebd6;">
-        Select a table tier below. Higher tiers are <b>100% Real Players Only</b>!
+        Real players match together first! Higher tiers are <b>100% Real Players Only</b>.
       </p>
 
       <div class="tier-grid">
@@ -1088,7 +1070,7 @@
   <!-- MATCHMAKING LOBBY MODAL -->
   <div id="lobbyModal" class="modal">
     <div class="modal-content" style="max-width: 410px;">
-      <h3 id="lobbyModalTitle" style="color: #f1c40f; margin-bottom: 6px;">🔎 Finding Players...</h3>
+      <h3 id="lobbyModalTitle" style="color: #f1c40f; margin-bottom: 6px;">🔎 Finding Real Players...</h3>
       <p id="lobbyStatusText" style="font-size: 12.5px; color: #f5ebd6; margin: 8px 0;">
         Checking active players in lobby...
       </p>
@@ -1096,7 +1078,7 @@
         ⏱️ <span id="lobbyCountdown">30</span>s
       </div>
       <div id="lobbyRuleNote" style="font-size: 10.5px; color: #ffeaa7; margin-bottom: 8px;">
-        Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win
+        Real players join first • Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win
       </div>
       <div id="lobbyPlayersList" style="font-size: 11px; color: #ccc; background: rgba(0,0,0,0.4); border: 1px solid #dda15e; border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: left;">
         Waiting for lobby data...
@@ -1187,7 +1169,7 @@
     }
 
     // ==========================================
-    // INFO HUB (SUPPORT / ABOUT / EARN / TERMS)
+    // INFO HUB
     // ==========================================
     function switchInfoTab(tabKey) {
       const panels = {
@@ -1247,7 +1229,7 @@
 
       if (fb) {
         fb.style.color = '#2ed573';
-        fb.innerText = `✅ Support message ready for ${SUPPORT_EMAIL}. If your mail app did not open, use Copy Support Info.`;
+        fb.innerText = `✅ Support message ready for ${SUPPORT_EMAIL}.`;
       }
     }
 
@@ -1499,7 +1481,7 @@
     }
 
     // ==========================================
-    // SOUND EFFECTS ENGINE (WEB AUDIO API)
+    // SOUND EFFECTS ENGINE
     // ==========================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -1617,12 +1599,14 @@
 
     let lobbyCountdownInterval = null;
     let lobbyPollInterval = null;
+    let lobbyChannel = null;
     let activeRoomId = null;
     let activeEntryFeePaid = 0;
     let abandonedRoomIds = new Set();
     let hasPlayedAnyMatchBefore = false;
     let botFillInProgress = false;
     let skippedTimerWithBots = false;
+    let roomLaunchTriggered = false;
 
     let roomChannel = null;
     let roomSyncPollInterval = null;
@@ -1835,7 +1819,7 @@
     }
 
     // ==========================================
-    // FAUCET (CAPTCHA + SMOOTH SPONSOR AD TRACKING)
+    // FAUCET
     // ==========================================
     function clearFaucetTimer() {
       if (faucetTimerInterval) {
@@ -2166,8 +2150,19 @@
     }
 
     // ==========================================
-    // 4-TIER SELECTION & MATCHMAKING LOBBY
+    // 4-TIER REAL-PLAYER MATCHMAKING LOBBY
     // ==========================================
+    function generateUuidV4() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
     function openTierSelectModal() {
       if (!currentUser) return openAuthFromWelcome();
       document.getElementById('tierModal').style.display = 'flex';
@@ -2203,7 +2198,7 @@
       }
     }
 
-    function clearLobbyTimers() {
+    async function clearLobbyTimersAndChannel() {
       if (lobbyCountdownInterval) {
         clearInterval(lobbyCountdownInterval);
         lobbyCountdownInterval = null;
@@ -2212,10 +2207,14 @@
         clearInterval(lobbyPollInterval);
         lobbyPollInterval = null;
       }
+      if (lobbyChannel) {
+        try { await db.removeChannel(lobbyChannel); } catch (_) {}
+        lobbyChannel = null;
+      }
     }
 
-    function resetAllMatchAndLobbyState() {
-      clearLobbyTimers();
+    async function resetAllMatchAndLobbyState() {
+      await clearLobbyTimersAndChannel();
       if (turnClockInterval) {
         clearInterval(turnClockInterval);
         turnClockInterval = null;
@@ -2224,11 +2223,16 @@
         clearInterval(roomSyncPollInterval);
         roomSyncPollInterval = null;
       }
+      if (roomChannel) {
+        try { await db.removeChannel(roomChannel); } catch (_) {}
+        roomChannel = null;
+      }
       ludoRunning = false;
       activeRoomId = null;
       activeEntryFeePaid = 0;
       botFillInProgress = false;
       skippedTimerWithBots = false;
+      roomLaunchTriggered = false;
       botActionBusy = false;
       isRollingLocally = false;
       isPushingState = false;
@@ -2258,9 +2262,13 @@
     async function cancelLobbyMatchmaking() {
       const roomToCancel = activeRoomId;
       const feeToRefund = activeEntryFeePaid;
-      resetAllMatchAndLobbyState();
+      await resetAllMatchAndLobbyState();
       unmountAdBanner('lobbyAdSlot');
       document.getElementById('lobbyModal').style.display = 'none';
+
+      if (roomToCancel && currentUser) {
+        try { await db.rpc('leave_ludo_room', { p_room_id: roomToCancel }); } catch (_) {}
+      }
 
       if (roomToCancel && feeToRefund > 0 && currentUser) {
         const { data: curPlayer } = await db
@@ -2296,15 +2304,50 @@
         .join("<br>");
     }
 
+    async function fetchLobbyRowsForRoom(roomId) {
+      if (!roomId) return [];
+      const { data, error } = await db
+        .from('match_lobby')
+        .select('*')
+        .eq('room_id', roomId)
+        .in('status', ['waiting', 'playing'])
+        .order('joined_at', { ascending: true });
+
+      if (error || !Array.isArray(data)) return [];
+      return data;
+    }
+
+    async function syncLobbySnapshot(roomId, cfg) {
+      if (!roomId || roomLaunchTriggered || botFillInProgress) return;
+      const rows = await fetchLobbyRowsForRoom(roomId);
+      if (rows.length === 0) return;
+
+      renderLobbyPlayers(rows);
+      const realCount = rows.filter(r => !r.is_bot).length;
+      const statusTextEl = document.getElementById('lobbyStatusText');
+
+      if (statusTextEl) {
+        statusTextEl.innerText = cfg.allowBots
+          ? `Real players in room: ${realCount}/4 (Total ${rows.length}/4). Waiting up to 30s for full ${cfg.winLabel}...`
+          : `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
+      }
+
+      const shouldStartNow = rows.length >= 4 || rows.some(r => r.status === 'playing');
+      if (shouldStartNow && !roomLaunchTriggered) {
+        roomLaunchTriggered = true;
+        await initOrJoinSharedRoom(roomId, rows);
+      }
+    }
+
     async function fillBotsAndEnterRoom(isSkipAction = false) {
       const cfg = getActiveTierConfig();
       if (!cfg.allowBots) return;
-      if (botFillInProgress || !activeRoomId) return;
+      if (botFillInProgress || roomLaunchTriggered || !activeRoomId) return;
       botFillInProgress = true;
       if (isSkipAction) {
         skippedTimerWithBots = true;
       }
-      clearLobbyTimers();
+      await clearLobbyTimersAndChannel();
 
       const statusTextEl = document.getElementById('lobbyStatusText');
       const countdownEl = document.getElementById('lobbyCountdown');
@@ -2315,16 +2358,28 @@
           : "30s finished! Filling seats with bots (Full win reward: 350 Satoshi)...";
       }
 
-      const botNames = ['ShibaBot_01', 'DogeMiner_X', 'MoonPup_99', 'AstroDoge_7'];
-      const uname = getDisplayUsername(currentUser, playerData);
-      const finalPlayers = [
-        { user_id: currentUser?.id || null, username: uname, is_bot: false, status: 'playing', joined_at: new Date().toISOString() },
-        { user_id: null, username: botNames[0], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
-        { user_id: null, username: botNames[1], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
-        { user_id: null, username: botNames[2], is_bot: true, status: 'playing', joined_at: new Date().toISOString() }
-      ];
+      let finalPlayers = [];
+      const { data: botRpcData, error: botRpcErr } = await db.rpc('fill_bots_and_start', {
+        p_room_id: activeRoomId
+      });
+
+      if (!botRpcErr && botRpcData?.success) {
+        finalPlayers = await fetchLobbyRowsForRoom(activeRoomId);
+      }
+
+      if (!finalPlayers || finalPlayers.length === 0) {
+        const botNames = ['ShibaBot_01', 'DogeMiner_X', 'MoonPup_99', 'AstroDoge_7'];
+        const uname = getDisplayUsername(currentUser, playerData);
+        finalPlayers = [
+          { user_id: currentUser?.id || null, username: uname, is_bot: false, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[0], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[1], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[2], is_bot: true, status: 'playing', joined_at: new Date().toISOString() }
+        ];
+      }
 
       botFillInProgress = false;
+      roomLaunchTriggered = true;
       await initOrJoinSharedRoom(activeRoomId, finalPlayers);
     }
 
@@ -2335,11 +2390,7 @@
     async function startLudoMatch(tierId = 1) {
       if (!currentUser) return openAuthFromWelcome();
 
-      if (roomChannel) {
-        try { await db.removeChannel(roomChannel); } catch (_) {}
-        roomChannel = null;
-      }
-      resetAllMatchAndLobbyState();
+      await resetAllMatchAndLobbyState();
 
       const cfg = LUDO_TIERS[tierId] || LUDO_TIERS[1];
       selectedTier = cfg.id;
@@ -2354,7 +2405,7 @@
       if (playBtn) playBtn.disabled = true;
 
       const uname = getDisplayUsername(currentUser, playerData);
-      const candidateRoomId = `room_t${cfg.id}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const candidateRoomId = generateUuidV4();
 
       hasPlayedAnyMatchBefore = true;
       activeRoomId = candidateRoomId;
@@ -2372,17 +2423,35 @@
       activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
       await loadPlayerWallet();
 
+      // Join shared lobby room on Supabase so real players match together first
+      let matchedRoomId = activeRoomId;
       let secondsLeft = cfg.allowBots ? 30 : 120;
+      let initialStatus = 'waiting';
 
-      const currentPlayers = [{
-        user_id: currentUser.id,
-        username: uname,
-        is_bot: false,
-        status: 'waiting',
-        joined_at: new Date().toISOString()
-      }];
+      const { data: lobbyRpc, error: lobbyErr } = await db.rpc('join_or_create_room', {
+        p_tier: cfg.id
+      });
 
-      clearLobbyTimers();
+      if (!lobbyErr && lobbyRpc?.success && lobbyRpc.room_id) {
+        matchedRoomId = lobbyRpc.room_id;
+        activeRoomId = matchedRoomId;
+        initialStatus = lobbyRpc.status || 'waiting';
+        if (typeof lobbyRpc.seconds_left === 'number' && lobbyRpc.seconds_left >= 0) {
+          secondsLeft = cfg.allowBots ? Math.min(30, lobbyRpc.seconds_left || 30) : (lobbyRpc.seconds_left || 120);
+        }
+      }
+
+      let currentPlayers = await fetchLobbyRowsForRoom(matchedRoomId);
+      if (!currentPlayers || currentPlayers.length === 0) {
+        currentPlayers = [{
+          user_id: currentUser.id,
+          username: uname,
+          is_bot: false,
+          status: initialStatus,
+          joined_at: new Date().toISOString()
+        }];
+      }
+
       const lobbyModal = document.getElementById('lobbyModal');
       const lobbyTitle = document.getElementById('lobbyModalTitle');
       const countdownEl = document.getElementById('lobbyCountdown');
@@ -2390,15 +2459,16 @@
       const ruleNoteEl = document.getElementById('lobbyRuleNote');
       const botsNowBtn = document.getElementById('startWithBotsNowBtn');
 
+      const realCount = currentPlayers.filter(p => !p.is_bot).length;
       lobbyTitle.innerText = `🔎 ${cfg.name}`;
       countdownEl.innerText = String(secondsLeft);
 
       if (cfg.allowBots) {
-        statusTextEl.innerText = `Real players joined: 1/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
-        ruleNoteEl.innerHTML = `Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
+        statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
+        ruleNoteEl.innerHTML = `Real players join first • Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
         botsNowBtn.style.display = 'block';
       } else {
-        statusTextEl.innerText = `Real players joined: 1/4. Waiting for 4 real players (No Bots on this table)...`;
+        statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
         ruleNoteEl.innerHTML = `Entry: <b>${cfg.entryLabel}</b> • Winner takes <b>${cfg.winLabel}</b> (100% Real Players)`;
         botsNowBtn.style.display = 'none';
       }
@@ -2407,7 +2477,30 @@
       mountAdBanner('lobbyAdSlot');
       lobbyModal.style.display = 'flex';
 
+      if (currentPlayers.length >= 4 || initialStatus === 'playing') {
+        roomLaunchTriggered = true;
+        await initOrJoinSharedRoom(matchedRoomId, currentPlayers);
+        return;
+      }
+
+      // Subscribe to real-time lobby changes + poll every 1.5s
+      lobbyChannel = db
+        .channel(`lobby-${matchedRoomId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'match_lobby', filter: `room_id=eq.${matchedRoomId}` },
+          async () => {
+            await syncLobbySnapshot(matchedRoomId, cfg);
+          }
+        )
+        .subscribe();
+
+      lobbyPollInterval = setInterval(async () => {
+        await syncLobbySnapshot(matchedRoomId, cfg);
+      }, 1500);
+
       lobbyCountdownInterval = setInterval(async () => {
+        if (roomLaunchTriggered || botFillInProgress) return;
         secondsLeft -= 1;
         if (secondsLeft > 0) {
           countdownEl.innerText = String(secondsLeft);
@@ -2550,7 +2643,6 @@
       }
     }
 
-    // Real player manually interacts -> clears Auto-Bot if active on that seat
     function reclaimSeatFromAutoBot(seatIdx) {
       const s = seatsState[seatIdx];
       if (!s) return false;
@@ -2565,7 +2657,6 @@
       return false;
     }
 
-    // Turn timer expired -> activates Auto-Bot for ANY real player seat without skipping turn
     function activateAutoBotForSeat(seatIdx) {
       const s = seatsState[seatIdx];
       if (!s || s.is_bot) return false;
@@ -2573,12 +2664,46 @@
       s.is_bot = true;
       s.auto_bot = true;
       refreshSeatLegends();
-      logLudo(`🤖 30s timer expired! Auto-Bot enabled for ${SEAT_ICONS[seatIdx]} (${s.username}). Click manually anytime to take back control.`);
+      logLudo(`🤖 30s timer expired! Auto-Bot enabled for ${SEAT_ICONS[seatIdx]} (${s.username}).`);
       return true;
     }
 
+    function applyRemoteRoomRow(row) {
+      if (!row || !ludoRunning || isPushingState) return;
+      if (Array.isArray(row.seats) && row.seats.length === 4) {
+        seatsState = row.seats;
+        mySeatIndex = resolveMySeatIndex(seatsState);
+        refreshSeatLegends();
+      }
+      if (Array.isArray(row.tokens) && row.tokens.length === 4) {
+        tokens = row.tokens.map(arr => [...arr]);
+      }
+      if (typeof row.current_turn === 'number') currentTurn = row.current_turn;
+      if (typeof row.dice_value === 'number') diceValue = row.dice_value;
+      if (typeof row.six_count === 'number') sixCount = row.six_count;
+      if (row.turn_started_at) {
+        const parsed = Date.parse(row.turn_started_at);
+        if (!Number.isNaN(parsed)) turnStartedAtMs = parsed;
+      }
+
+      const diceBox = document.getElementById('diceBox');
+      if (diceBox) {
+        diceBox.innerText = (diceValue >= 1 && diceValue <= 6) ? String(diceValue) : "🎲";
+      }
+
+      const wonSeat = tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56));
+      if (wonSeat >= 0 || row.status === 'finished') {
+        const finalWinner = wonSeat >= 0 ? wonSeat : currentTurn;
+        handleMatchWin(finalWinner);
+        return;
+      }
+
+      updateTurnUI();
+      drawBoard();
+    }
+
     async function initOrJoinSharedRoom(roomId, lobbyPlayers) {
-      clearLobbyTimers();
+      await clearLobbyTimersAndChannel();
       botFillInProgress = false;
       unmountAdBanner('lobbyAdSlot');
       document.getElementById('lobbyModal').style.display = 'none';
@@ -2620,8 +2745,54 @@
       mountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'flex';
 
-      updateTurnUI();
-      drawBoard();
+      // Check if match_rooms already exists for this room_id
+      const { data: existingRoom } = await db
+        .from('match_rooms')
+        .select('*')
+        .eq('room_id', roomId)
+        .maybeSingle();
+
+      if (existingRoom) {
+        applyRemoteRoomRow(existingRoom);
+      } else {
+        await db.from('match_rooms').upsert({
+          room_id: roomId,
+          tier: cfg.id,
+          seats: seatsState,
+          tokens,
+          current_turn: 0,
+          dice_value: 0,
+          six_count: 0,
+          last_updated_by: currentUser?.id || null,
+          status: 'playing',
+          turn_started_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'room_id' });
+        updateTurnUI();
+        drawBoard();
+      }
+
+      roomChannel = db
+        .channel(`room-${roomId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'match_rooms', filter: `room_id=eq.${roomId}` },
+          (payload) => {
+            if (payload?.new) applyRemoteRoomRow(payload.new);
+          }
+        )
+        .subscribe();
+
+      roomSyncPollInterval = setInterval(async () => {
+        if (!ludoRunning || !activeRoomId || isPushingState) return;
+        const { data: latestRow } = await db
+          .from('match_rooms')
+          .select('*')
+          .eq('room_id', activeRoomId)
+          .maybeSingle();
+        if (latestRow) applyRemoteRoomRow(latestRow);
+      }, 1500);
+
       startSharedTurnClock();
     }
 
@@ -2651,7 +2822,7 @@
           return;
         }
 
-        if (activeSeat && !activeSeat.is_bot && remaining <= 0) {
+        if (activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex && remaining <= 0) {
           botActionBusy = true;
           activateAutoBotForSeat(currentTurn);
           await executeTurnForSeat(currentTurn);
@@ -2675,6 +2846,22 @@
         diceBox.innerText = (diceValue >= 1 && diceValue <= 6) ? String(diceValue) : "🎲";
       }
 
+      if (activeRoomId) {
+        await db.from('match_rooms').upsert({
+          room_id: activeRoomId,
+          tier: selectedTier,
+          seats: seatsState,
+          tokens,
+          current_turn: currentTurn,
+          dice_value: diceValue,
+          six_count: sixCount,
+          last_updated_by: currentUser?.id || null,
+          status: patch.status || 'playing',
+          turn_started_at: new Date(turnStartedAtMs).toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'room_id' });
+      }
+
       isPushingState = false;
       botActionBusy = false;
       updateTurnUI();
@@ -2686,11 +2873,12 @@
       hasPlayedAnyMatchBefore = true;
       if (roomToLeave) {
         abandonedRoomIds.add(roomToLeave);
+        try { await db.rpc('leave_ludo_room', { p_room_id: roomToLeave }); } catch (_) {}
       }
 
       stopFireworks();
       document.getElementById('winResultModal').style.display = 'none';
-      resetAllMatchAndLobbyState();
+      await resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
       alert("🚪 You left the match.");
@@ -2999,7 +3187,6 @@
       const mySeat = seatsState[mySeatIndex];
       if (!mySeat) return;
 
-      // Manual click reclaims control if Auto-Bot was active on player's seat
       if (mySeat.is_bot && mySeat.auto_bot) {
         reclaimSeatFromAutoBot(mySeatIndex);
         botActionBusy = false;
@@ -3106,7 +3293,6 @@
       if (!ludoRunning || isPushingState) return;
       const mySeat = seatsState[mySeatIndex];
 
-      // Manual click on board reclaims control if Auto-Bot was active on player's seat
       if (mySeat && mySeat.is_bot && mySeat.auto_bot) {
         reclaimSeatFromAutoBot(mySeatIndex);
         botActionBusy = false;
