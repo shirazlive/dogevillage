@@ -2303,7 +2303,16 @@
         });
 
         if (error || !data?.success) {
-          return alert("Withdraw Error: " + (error?.message || data?.message || "Payout failed"));
+          let detailedMsg = data?.message || error?.message || "Payout failed";
+          if (error?.context && typeof error.context.json === 'function') {
+            try {
+              const errBody = await error.context.json();
+              if (errBody?.message || errBody?.error) {
+                detailedMsg = errBody.message || errBody.error;
+              }
+            } catch (_) {}
+          }
+          return alert("Withdraw Error: " + detailedMsg);
         }
 
         sfxWin();
