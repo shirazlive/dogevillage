@@ -2663,8 +2663,12 @@
       let initialStatus = 'waiting';
 
       if (chosenRoomEntry) {
-        const earliestRow = chosenRoomEntry.rows[0];
-        const elapsedSec = Math.max(0, Math.floor((Date.now() - Date.parse(earliestRow?.joined_at || Date.now())) / 1000));
+        const sortedByJoin = [...chosenRoomEntry.rows].sort((a, b) => Date.parse(a?.joined_at || 0) - Date.parse(b?.joined_at || 0));
+        const earliestRow = sortedByJoin[0];
+        const parsedJoinMs = Date.parse(earliestRow?.joined_at || '');
+        const elapsedSec = !Number.isNaN(parsedJoinMs)
+          ? Math.max(0, Math.floor((Date.now() - parsedJoinMs) / 1000))
+          : 0;
         const maxSec = cfg.allowBots ? 30 : 120;
         secondsLeft = Math.max(1, maxSec - Math.min(maxSec - 1, elapsedSec));
       }
@@ -3138,7 +3142,7 @@
         const firstRealSeatIdx = seatsState.findIndex(s => s && !s.is_bot && !s.left_by_user);
         const amIBotController = (firstRealSeatIdx === -1) ? (mySeatIndex === 0) : (mySeatIndex === firstRealSeatIdx);
 
-        if (activeSeat && activeSeat.is_bot && !activeSeat.auto_bot && amIBotController && elapsedSec >= 1) {
+        if (activeSeat && activeSeat.is_bot && amIBotController && elapsedSec >= 1) {
           botActionBusy = true;
           await executeTurnForSeat(currentTurn);
           return;
@@ -3192,7 +3196,33 @@
 
     async function leaveGameDuringMatch() {
       const roomToLeave = activeRoomId;
+      const leavingSeatIdx = mySeatIndex;
       hasPlayedAnyMatchBefore = true;
+
+      if (roomToLeave && Array.isArray(seatsState) && seatsState[leavingSeatIdx]) {
+        const updatedSeats = seatsState.map((s, idx) => {
+          if (idx !== leavingSeatIdx || !s) return s;
+          return {
+            ...s,
+            original_user_id: s.user_id || s.original_user_id || currentUser?.id || null,
+            user_id: null,
+            is_bot: true,
+            auto_bot: true,
+            left_by_user: true
+          };
+        });
+        try {
+          await db
+            .from('match_rooms')
+            .update({
+              seats: updatedSeats,
+              turn_started_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            })
+            .eq('room_id', roomToLeave);
+        } catch (_) {}
+      }
+
       if (roomToLeave) {
         abandonedRoomIds.add(roomToLeave);
         try { await db.rpc('leave_ludo_room', { p_room_id: roomToLeave }); } catch (_) {}
@@ -3203,7 +3233,7 @@
       await resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
-      alert("🚪 You left the match.");
+      alert("🚪 You left the match. Auto-Bot has taken over your seat.");
     }
 
     function logLudo(msg) {
