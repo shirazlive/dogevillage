@@ -2525,7 +2525,7 @@
           : `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
       }
 
-      const shouldStartNow = rows.length >= 4 || rows.some(r => r.status === 'playing');
+      const shouldStartNow = rows.filter(r => !r.is_bot).length >= 2 || rows.length >= 4 || rows.some(r => r.status === 'playing');
       if (shouldStartNow && !roomLaunchTriggered) {
         roomLaunchTriggered = true;
         await initOrJoinSharedRoom(roomId, rows);
@@ -2598,30 +2598,10 @@
       if (playBtn) playBtn.disabled = true;
 
       const uname = getDisplayUsername(currentUser, playerData);
-      const candidateRoomId = generateUuidV4();
-
       hasPlayedAnyMatchBefore = true;
-      activeRoomId = candidateRoomId;
 
-      const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
-        p_room_id: activeRoomId,
-        p_entry_fee: cfg.entryFee
-      });
-
-      if (entryError || !entryData?.success) {
-        if (playBtn) playBtn.disabled = false;
-        return alert("Entry Fee Error: " + (entryError?.message || entryData?.message || "Could not deduct entry fee"));
-      }
-
-      activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
-      await loadPlayerWallet();
-
-      let matchedRoomId = activeRoomId;
-      let secondsLeft = cfg.allowBots ? 30 : 120;
-      let initialStatus = 'waiting';
-
-      // Always check active waiting rooms in match_lobby across real players first so both players merge into the exact same room_id
-      const recentWindowMs = cfg.allowBots ? 30000 : 120000;
+      // Step 1: Find any open waiting room in match_lobby first so 2nd real player joins 1st player's exact room_id
+      const recentWindowMs = cfg.allowBots ? 60000 : 180000;
       const cutOffIso = new Date(Date.now() - recentWindowMs).toISOString();
 
       const { data: waitingRows } = await db
@@ -2640,7 +2620,6 @@
           )
         : [];
 
-      // Group waiting rows by room_id and pick oldest room with < 4 seats (preferring rooms that have another real player)
       const roomBuckets = new Map();
       for (const r of activeWaitingList) {
         if (!roomBuckets.has(r.room_id)) {
@@ -2664,16 +2643,30 @@
         }
       }
 
+      const matchedRoomId = chosenRoomEntry ? chosenRoomEntry.roomId : generateUuidV4();
+      activeRoomId = matchedRoomId;
+
+      const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
+        p_room_id: matchedRoomId,
+        p_entry_fee: cfg.entryFee
+      });
+
+      if (entryError || !entryData?.success) {
+        if (playBtn) playBtn.disabled = false;
+        return alert("Entry Fee Error: " + (entryError?.message || entryData?.message || "Could not deduct entry fee"));
+      }
+
+      activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
+      await loadPlayerWallet();
+
+      let secondsLeft = cfg.allowBots ? 30 : 120;
+      let initialStatus = 'waiting';
+
       if (chosenRoomEntry) {
-        matchedRoomId = chosenRoomEntry.roomId;
-        activeRoomId = matchedRoomId;
         const earliestRow = chosenRoomEntry.rows[0];
         const elapsedSec = Math.max(0, Math.floor((Date.now() - Date.parse(earliestRow?.joined_at || Date.now())) / 1000));
         const maxSec = cfg.allowBots ? 30 : 120;
         secondsLeft = Math.max(1, maxSec - Math.min(maxSec - 1, elapsedSec));
-      } else {
-        matchedRoomId = activeRoomId;
-        secondsLeft = cfg.allowBots ? 30 : 120;
       }
 
       const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
@@ -2702,6 +2695,16 @@
           status: initialStatus,
           joined_at: new Date().toISOString()
         }];
+      }
+
+      // If another real player is already in this room, mark room 'playing' and open shared board immediately for both!
+      const realPlayersInRoom = currentPlayers.filter(p => !p.is_bot);
+      if (realPlayersInRoom.length >= 2) {
+        initialStatus = 'playing';
+        await db
+          .from('match_lobby')
+          .update({ status: 'playing' })
+          .eq('room_id', matchedRoomId);
       }
 
       const lobbyModal = document.getElementById('lobbyModal');
@@ -2989,6 +2992,7 @@
       const plannedReward = getActiveWinRewardDoge();
       updateRewardHeaderText();
 
+      const uname = getDisplayUsername(currentUser, playerData);
       const desiredSeats = buildSeatsFromLobby(lobbyPlayers);
       mySeatIndex = resolveMySeatIndex(desiredSeats);
       if (mySeatIndex < 0) mySeatIndex = 0;
