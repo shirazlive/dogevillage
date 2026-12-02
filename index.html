@@ -2620,92 +2620,77 @@
       let secondsLeft = cfg.allowBots ? 30 : 120;
       let initialStatus = 'waiting';
 
-      // 1) Shared Deterministic Tier Bucket Room ID (exact 30s/120s window so both players get identical room_id and synchronized countdown)
-      const bucketWindowMs = cfg.allowBots ? 30000 : 120000;
-      const bucketIndex = Math.floor(Date.now() / bucketWindowMs);
-      const bucketStartMs = bucketIndex * bucketWindowMs;
-      const bucketHex = bucketIndex.toString(16).padStart(12, '0').slice(-12);
-      const sharedBucketRoomId = `00000000-0000-4000-800${cfg.id}-${bucketHex}`;
-
-      // Purane stale rows (jo 2 min se purani waiting hain) is user ke liye cleanup karein
+      // Try Supabase RPC join_or_create_room first if available
+      let rpcMatched = false;
       try {
-        await db
-          .from('match_lobby')
-          .update({ status: 'left' })
-          .eq('user_id', currentUser.id)
-          .eq('status', 'waiting')
-          .neq('room_id', sharedBucketRoomId);
+        const { data: rpcJoin, error: rpcJoinErr } = await db.rpc('join_or_create_room', {
+          p_tier: cfg.id,
+          p_username: uname
+        });
+        if (!rpcJoinErr && rpcJoin && rpcJoin.room_id) {
+          matchedRoomId = rpcJoin.room_id;
+          activeRoomId = matchedRoomId;
+          initialStatus = rpcJoin.status || 'waiting';
+          if (typeof rpcJoin.seconds_left === 'number' && rpcJoin.seconds_left > 0) {
+            secondsLeft = Math.min(cfg.allowBots ? 30 : 120, Math.round(rpcJoin.seconds_left));
+          } else {
+            secondsLeft = cfg.allowBots ? 30 : 120;
+          }
+          rpcMatched = true;
+        }
       } catch (_) {}
 
-      // Pehle check karein kya current ya pichle active bucket me pehle se koi real player waiting hai
-      const prevBucketHex = Math.max(0, bucketIndex - 1).toString(16).padStart(12, '0').slice(-12);
-      const prevBucketRoomId = `00000000-0000-4000-800${cfg.id}-${prevBucketHex}`;
+      if (!rpcMatched) {
+        // Look for any recent active waiting row from another real player on the same tier
+        const recentWindowMs = cfg.allowBots ? 30000 : 120000;
+        const cutOffIso = new Date(Date.now() - recentWindowMs).toISOString();
 
-      let targetRoomId = sharedBucketRoomId;
-      const { data: openWaitingRows } = await db
-        .from('match_lobby')
-        .select('room_id, user_id, is_bot, status, joined_at')
-        .in('room_id', [prevBucketRoomId, sharedBucketRoomId])
-        .eq('status', 'waiting')
-        .order('joined_at', { ascending: true });
+        const { data: waitingRows } = await db
+          .from('match_lobby')
+          .select('room_id, user_id, is_bot, status, joined_at')
+          .eq('status', 'waiting')
+          .eq('is_bot', false)
+          .gte('joined_at', cutOffIso)
+          .order('joined_at', { ascending: true });
 
-      let joinedTimestampIso = new Date().toISOString();
-      if (Array.isArray(openWaitingRows) && openWaitingRows.length > 0) {
-        const recentCutOff = Date.now() - (cfg.allowBots ? 30000 : 120000);
-        const validPrevRows = openWaitingRows.filter(r =>
-          r.room_id === prevBucketRoomId &&
-          !r.is_bot &&
-          !abandonedRoomIds.has(r.room_id) &&
-          Date.parse(r.joined_at || 0) >= recentCutOff
-        );
-        const validCurrRows = openWaitingRows.filter(r =>
-          r.room_id === sharedBucketRoomId &&
-          !r.is_bot &&
-          !abandonedRoomIds.has(r.room_id) &&
-          Date.parse(r.joined_at || 0) >= recentCutOff
-        );
+        const otherRealRow = Array.isArray(waitingRows)
+          ? waitingRows.find(r =>
+              r.room_id &&
+              r.user_id &&
+              String(r.user_id) !== String(currentUser.id) &&
+              !abandonedRoomIds.has(r.room_id)
+            )
+          : null;
 
-        if (validPrevRows.length > 0 && validPrevRows.length < 4) {
-          targetRoomId = prevBucketRoomId;
-          joinedTimestampIso = validPrevRows[0].joined_at || joinedTimestampIso;
-        } else if (validCurrRows.length > 0 && validCurrRows.length < 4) {
-          targetRoomId = sharedBucketRoomId;
-          joinedTimestampIso = validCurrRows[0].joined_at || joinedTimestampIso;
+        if (otherRealRow) {
+          matchedRoomId = otherRealRow.room_id;
+          activeRoomId = matchedRoomId;
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - Date.parse(otherRealRow.joined_at || Date.now())) / 1000));
+          const maxSec = cfg.allowBots ? 30 : 120;
+          secondsLeft = Math.max(1, maxSec - Math.min(maxSec - 1, elapsedSec));
         } else {
-          targetRoomId = sharedBucketRoomId;
-          joinedTimestampIso = new Date(bucketStartMs).toISOString();
+          // Fresh lobby starts cleanly from full 30s (or 120s for real-only tiers)
+          matchedRoomId = activeRoomId;
+          secondsLeft = cfg.allowBots ? 30 : 120;
         }
-      } else {
-        joinedTimestampIso = new Date(bucketStartMs).toISOString();
-      }
 
-      matchedRoomId = targetRoomId;
-      activeRoomId = matchedRoomId;
-
-      const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
-      const alreadyInRoom = existingCheck.some(r => r.user_id === currentUser.id);
-      if (!alreadyInRoom) {
-        const { error: insErr } = await db.from('match_lobby').insert({
-          room_id: matchedRoomId,
-          user_id: currentUser.id,
-          username: uname,
-          is_bot: false,
-          status: 'waiting',
-          joined_at: joinedTimestampIso
-        });
-        if (insErr) {
-          console.error("match_lobby insert error:", insErr.message);
+        const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
+        const alreadyInRoom = existingCheck.some(r => String(r.user_id) === String(currentUser.id));
+        if (!alreadyInRoom) {
+          const anchorJoinedAt = otherRealRow?.joined_at || new Date().toISOString();
+          const { error: insErr } = await db.from('match_lobby').insert({
+            room_id: matchedRoomId,
+            user_id: currentUser.id,
+            username: uname,
+            is_bot: false,
+            status: 'waiting',
+            joined_at: anchorJoinedAt
+          });
+          if (insErr) {
+            console.error("match_lobby insert error:", insErr.message);
+          }
         }
       }
-
-      const refreshedLobby = await fetchLobbyRowsForRoom(matchedRoomId);
-      const anchorJoinedMs = refreshedLobby?.[0]?.joined_at
-        ? Math.min(Date.parse(refreshedLobby[0].joined_at), Date.now())
-        : bucketStartMs;
-      const totalWindowSec = cfg.allowBots ? 30 : 120;
-      const elapsedLobbySec = Math.max(0, Math.floor((Date.now() - anchorJoinedMs) / 1000));
-      secondsLeft = Math.max(1, totalWindowSec - Math.min(totalWindowSec - 1, elapsedLobbySec));
-      initialStatus = refreshedLobby?.[0]?.status || 'waiting';
 
       let currentPlayers = await fetchLobbyRowsForRoom(matchedRoomId);
       if (!currentPlayers || currentPlayers.length === 0) {
