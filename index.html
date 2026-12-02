@@ -247,6 +247,117 @@
       text-decoration: underline;
     }
 
+    .fp-ref-banner-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(24, 58, 92, 0.96), rgba(14, 34, 56, 0.96));
+      border: 1px solid #38bdf8;
+      text-decoration: none;
+      color: #fff;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .fp-ref-banner-card:hover {
+      transform: translateY(-1px);
+      border-color: #f1c40f;
+    }
+
+    .fp-ref-banner-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      line-height: 1.2;
+    }
+
+    .fp-ref-banner-sub {
+      font-size: 9px;
+      color: #e2e8f0;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .fp-ref-banner-cta {
+      flex: 0 0 auto;
+      background: #27ae60;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 6px;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+    }
+
+    .fp-ref-banner-img {
+      display: block;
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      max-height: 60px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .visual-ad-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #fff;
+      border: 1px solid rgba(241, 196, 15, 0.55);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .visual-ad-showcase:hover {
+      transform: translateY(-1px);
+      border-color: #2ed573;
+    }
+
+    .visual-ad-badge {
+      flex: 0 0 auto;
+      font-size: 8.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #f1c40f;
+      letter-spacing: 0.4px;
+    }
+
+    .visual-ad-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .visual-ad-sub {
+      font-size: 9px;
+      color: #f5ebd6;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .visual-ad-btn {
+      flex: 0 0 auto;
+      background: #f39c12;
+      color: #111;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 4px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
     .well-click-target {
       position: absolute;
       top: 50%; left: 58%;
@@ -1242,8 +1353,33 @@
     const SPONSOR_AD_SECONDS = 15;
     const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
 
+    // Apna FaucetPay Referral URL aur Banner Image URL yahan set karein
+    const FAUCETPAY_REFERRAL_URL = 'https://faucetpay.io/?r=YOUR_REFERRAL_CODE';
+    const FAUCETPAY_BANNER_IMAGE_URL = '';
+
+    // A-Ads Banner Config:
+    // 1. Agar aapke paas A-Ads ka embed code (<iframe> ya <script> / HTML) hai to AADS_BANNER_HTML mein paste karein
+    // 2. Ya A-Ads banner image + link (AADS_BANNER_IMAGE_URL / AADS_BANNER_LINK_URL) set karein
+    const AADS_BANNER_HTML = `<!-- BEGIN AADS AD UNIT 2463978 -->
+<div class="aads-unit-wrap" style="width: 100%; margin: auto; position: relative; z-index: 99998;">
+  <iframe data-aa='2463978' src='//acceptable.a-ads.com/2463978/?size=Adaptive'
+    style='border:0; padding:0; width:70%; min-height:54px; height:auto; overflow:hidden; display:block; margin:auto'></iframe>
+</div>
+<!-- END AADS AD UNIT 2463978 -->`;
+    const AADS_BANNER_IMAGE_URL = '';
+    const AADS_BANNER_LINK_URL = '';
+
+    // Optional: Additional custom banner ads list
+    const CUSTOM_BANNER_ADS = [];
+
     function getSponsorDirectLinkUrl() {
       return (MONETAG_DIRECT_LINK_URL || '').trim();
+    }
+
+    function getFaucetPayReferralUrl() {
+      const raw = (FAUCETPAY_REFERRAL_URL || '').trim();
+      if (!raw || raw.includes('YOUR_REFERRAL_CODE')) return '';
+      return raw;
     }
 
     // ==========================================
@@ -1561,29 +1697,177 @@
       await fetchWellPool();
     }
 
-    function createBannerElement() {
-      const directUrl = getSponsorDirectLinkUrl();
-      if (directUrl) {
-        const link = document.createElement('a');
-        link.href = directUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.className = 'banner-fallback-link';
-        link.innerText = '📢 Monetag Banner — Open Offer';
+    function createFaucetPayBannerElement() {
+      const refUrl = getFaucetPayReferralUrl();
+      const imgUrl = (FAUCETPAY_BANNER_IMAGE_URL || '').trim();
+      if (!refUrl && !imgUrl) return null;
+
+      const link = document.createElement('a');
+      link.href = refUrl || 'https://faucetpay.io/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      if (imgUrl) {
+        const img = document.createElement('img');
+        img.src = imgUrl;
+        img.alt = 'FaucetPay Instant Micro-Wallet Referral Banner';
+        img.className = 'fp-ref-banner-img';
+        link.style.display = 'block';
+        link.style.width = '100%';
+        link.appendChild(img);
         return link;
       }
-      const badge = document.createElement('div');
-      badge.className = 'banner-fallback-link';
-      badge.style.cursor = 'default';
-      badge.innerText = '🔔 Monetag In-Page Push (Zone 12380101)';
-      return badge;
+
+      link.className = 'fp-ref-banner-card';
+      link.innerHTML = `
+        <div style="text-align:left;">
+          <div class="fp-ref-banner-title">💼 FaucetPay Instant Wallet</div>
+          <div class="fp-ref-banner-sub">New user? Create free account &amp; get instant payouts</div>
+        </div>
+        <span class="fp-ref-banner-cta">Join Free</span>
+      `;
+      return link;
+    }
+
+    let bannerSlotCounter = 0;
+
+    const DEFAULT_BANNER_CARDS = [
+      {
+        badge: 'SPONSOR',
+        title: '🎲 Instant Crypto & Arcade Offers',
+        sub: 'Explore featured sponsor offers & bonus rounds',
+        cta: 'Explore',
+        bg: 'linear-gradient(135deg, rgba(124, 45, 18, 0.96), rgba(67, 20, 7, 0.96))'
+      },
+      {
+        badge: 'FAUCETPAY',
+        title: '💼 Zero-Fee Micro-Wallet Hub',
+        sub: 'Fast DOGE & crypto payouts for active players',
+        cta: 'Open',
+        bg: 'linear-gradient(135deg, rgba(24, 58, 92, 0.96), rgba(14, 34, 56, 0.96))'
+      },
+      {
+        badge: 'FEATURED',
+        title: '🚀 Weekly Sponsor Boosts & Drops',
+        sub: 'Check live partner promotions in a new tab',
+        cta: 'View Ad',
+        bg: 'linear-gradient(135deg, rgba(20, 83, 45, 0.96), rgba(5, 46, 22, 0.96))'
+      }
+    ];
+
+    function createAadsBannerElement() {
+      if (AADS_BANNER_HTML && AADS_BANNER_HTML.trim()) {
+        const wrap = document.createElement('div');
+        wrap.style.width = '100%';
+        wrap.style.display = 'flex';
+        wrap.style.justifyContent = 'center';
+        wrap.style.alignItems = 'center';
+        wrap.innerHTML = AADS_BANNER_HTML.trim().replace(/id=["']frame["']/i, '');
+
+        // Ensure <script> tags inside injected HTML execute properly if present
+        const scripts = Array.from(wrap.querySelectorAll('script'));
+        for (const oldScript of scripts) {
+          const newScript = document.createElement('script');
+          Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+          newScript.textContent = oldScript.textContent;
+          oldScript.parentNode.replaceChild(newScript, oldScript);
+        }
+        return wrap;
+      }
+
+      const imgUrl = (AADS_BANNER_IMAGE_URL || '').trim();
+      const linkUrl = (AADS_BANNER_LINK_URL || '').trim();
+      if (imgUrl || linkUrl) {
+        const a = document.createElement('a');
+        a.href = linkUrl || 'https://aads.com/';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.display = 'block';
+        a.style.width = '100%';
+
+        if (imgUrl) {
+          const img = document.createElement('img');
+          img.src = imgUrl;
+          img.alt = 'A-Ads Banner';
+          img.className = 'fp-ref-banner-img';
+          a.appendChild(img);
+        } else {
+          a.className = 'visual-ad-showcase';
+          a.style.background = 'linear-gradient(135deg, rgba(20, 83, 45, 0.96), rgba(5, 46, 22, 0.96))';
+          a.innerHTML = `
+            <div style="text-align:left; min-width:0;">
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="visual-ad-badge">A-ADS</span>
+                <span class="visual-ad-title">📢 A-Ads Banner Sponsor</span>
+              </div>
+              <div class="visual-ad-sub">Sponsored crypto &amp; web banner placement</div>
+            </div>
+            <span class="visual-ad-btn">Visit</span>
+          `;
+        }
+        return a;
+      }
+
+      return null;
+    }
+
+    function createBannerElement(slotIndex = 0) {
+      const aadsEl = createAadsBannerElement();
+      if (aadsEl) return aadsEl;
+
+      const fpBanner = createFaucetPayBannerElement();
+      if (fpBanner) return fpBanner;
+
+      const pool = (Array.isArray(CUSTOM_BANNER_ADS) && CUSTOM_BANNER_ADS.length > 0)
+        ? CUSTOM_BANNER_ADS
+        : DEFAULT_BANNER_CARDS;
+      const card = pool[Math.abs(slotIndex) % pool.length];
+      const directUrl = getSponsorDirectLinkUrl();
+
+      if (card.imageUrl) {
+        const imgLink = document.createElement('a');
+        imgLink.href = card.url || directUrl || '#';
+        if (card.url || directUrl) {
+          imgLink.target = '_blank';
+          imgLink.rel = 'noopener noreferrer';
+        }
+        imgLink.style.display = 'block';
+        imgLink.style.width = '100%';
+        const img = document.createElement('img');
+        img.src = card.imageUrl;
+        img.alt = card.title || 'Sponsor Banner';
+        img.className = 'fp-ref-banner-img';
+        imgLink.appendChild(img);
+        return imgLink;
+      }
+
+      const el = document.createElement(directUrl || card.url ? 'a' : 'div');
+      if (directUrl || card.url) {
+        el.href = card.url || directUrl;
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+      }
+      el.className = 'visual-ad-showcase';
+      el.style.background = card.bg || 'linear-gradient(135deg, rgba(45, 32, 18, 0.96), rgba(22, 15, 8, 0.96))';
+      el.innerHTML = `
+        <div style="text-align:left; min-width:0;">
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span class="visual-ad-badge">${card.badge || 'AD'}</span>
+            <span class="visual-ad-title">${card.title || 'Sponsor Offer'}</span>
+          </div>
+          <div class="visual-ad-sub">${card.sub || 'Tap to view sponsor offer'}</div>
+        </div>
+        <span class="visual-ad-btn">${card.cta || 'Open'}</span>
+      `;
+      return el;
     }
 
     function mountAdBanner(targetId) {
       const slot = document.getElementById(targetId);
       if (!slot) return;
+      const idx = bannerSlotCounter++;
       slot.innerHTML = '';
-      slot.appendChild(createBannerElement());
+      slot.appendChild(createBannerElement(idx));
     }
 
     function unmountAdBanner(targetId) {
