@@ -2672,14 +2672,13 @@
       const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
       const alreadyInRoom = existingCheck.some(r => String(r.user_id) === String(currentUser.id));
       if (!alreadyInRoom) {
-        const anchorJoinedAt = chosenRoomEntry?.rows?.[0]?.joined_at || new Date().toISOString();
         const { error: insErr } = await db.from('match_lobby').insert({
           room_id: matchedRoomId,
           user_id: currentUser.id,
           username: uname,
           is_bot: false,
           status: 'waiting',
-          joined_at: anchorJoinedAt
+          joined_at: new Date().toISOString()
         });
         if (insErr) {
           console.error("match_lobby insert error:", insErr.message);
@@ -2951,7 +2950,13 @@
       if (Array.isArray(row.tokens) && row.tokens.length === 4) {
         tokens = row.tokens.map(arr => [...arr]);
       }
-      if (!waitingForTokenClick || row.current_turn !== mySeatIndex) {
+      const turnChanged = (typeof row.current_turn === 'number' && row.current_turn !== currentTurn);
+      if (!waitingForTokenClick || turnChanged) {
+        if (turnChanged) {
+          waitingForTokenClick = false;
+          movableTokenIndices = [];
+          botActionBusy = false;
+        }
         if (typeof row.current_turn === 'number') currentTurn = row.current_turn;
         if (typeof row.dice_value === 'number') diceValue = row.dice_value;
         if (typeof row.six_count === 'number') sixCount = row.six_count;
@@ -3127,8 +3132,10 @@
         if (waitingForTokenClick || isRollingLocally || isPushingState || botActionBusy) return;
 
         const activeSeat = seatsState[currentTurn];
+        const firstRealSeatIdx = seatsState.findIndex(s => s && !s.is_bot && !s.left_by_user);
+        const amIBotController = (firstRealSeatIdx === -1) ? (mySeatIndex === 0) : (mySeatIndex === firstRealSeatIdx);
 
-        if (activeSeat && activeSeat.is_bot && elapsedSec >= 1) {
+        if (activeSeat && activeSeat.is_bot && !activeSeat.auto_bot && amIBotController && elapsedSec >= 1) {
           botActionBusy = true;
           await executeTurnForSeat(currentTurn);
           return;
