@@ -15,9 +15,7 @@
       position: relative;
       width: 100%;
       min-height: 100dvh;
-      background: url('village.png'), radial-gradient(circle at center, #2d1a0e 0%, #140b05 100%);
-      background-repeat: no-repeat;
-      background-position: center center;
+      background: url('village.png') no-repeat center center;
       background-size: cover;
       padding: 14px;
       display: flex;
@@ -1030,25 +1028,92 @@
         <div class="tier-card" onclick="selectLudoTier(3)">
           <span class="tier-badge badge-real">Only Real Players</span>
           <div class="tier-title">🥇 Option 3: Silver</div>
-          <div class="tier-entry">Entry: <b>10,000</b> Satoshi<br>(0.00010000 DOGE)</div>
-          <div class="tier-win">🏆 Win: 35,000 Satoshi</div>
+          <div class="tier-entry">Entry: <b>10k</b> Satoshi<br>(0.00010000 DOGE)</div>
+          <div class="tier-win">🏆 Win: 35k Satoshi</div>
           <div class="tier-sub">No Bots • 4 Real Players</div>
         </div>
 
         <div class="tier-card" onclick="selectLudoTier(4)">
           <span class="tier-badge badge-real">Only Real Players</span>
-          <div class="tier-title">💎 Option 4: Diamond</div>
-          <div class="tier-entry">Entry: <b>100,000</b> Satoshi<br>(0.00100000 DOGE)</div>
-          <div class="tier-win">🏆 Win: 350,000 Satoshi</div>
+          <div class="tier-title">👑 Option 4: Gold</div>
+          <div class="tier-entry">Entry: <b>100k</b> Satoshi<br>(0.00100000 DOGE)</div>
+          <div class="tier-win">🏆 Win: 350k Satoshi</div>
           <div class="tier-sub">No Bots • 4 Real Players</div>
         </div>
       </div>
 
-      <button class="btn btn-logout" onclick="closeTierModal()">Cancel</button>
+      <button class="btn" style="background: #c0392b;" onclick="closeTierSelectModal()">Cancel</button>
     </div>
   </div>
 
-  <!-- LUDO GAMEPLAY MODAL -->
+  <!-- FAUCET MODAL -->
+  <div id="faucetModal" class="modal">
+    <div class="modal-content" style="max-width: 390px;">
+      <h3 style="color: #f1c40f; margin-bottom: 6px;">🪙 Instant Faucet Claim</h3>
+      <p style="font-size: 12px; color: #f5ebd6;">
+        Solve captcha, open sponsor ad &amp; keep it open for <b style="color: #f1c40f;">15s</b> to earn <b style="color: #2ed573;">100 DogeSatoshi</b>!
+      </p>
+
+      <label class="human-check-box" for="humanVerifyCheckbox">
+        <input type="checkbox" id="humanVerifyCheckbox" onchange="onHumanCheckChange()">
+        <span>I am not a bot (Human Check)</span>
+      </label>
+
+      <div id="captchaBox" class="captcha-box">
+        <div style="font-size: 12px; font-weight: bold; color: #f1c40f;">
+          🧩 Solve Captcha: <span id="captchaQuestion">4 + 5 = ?</span>
+        </div>
+        <div class="captcha-row">
+          <input type="number" id="captchaInput" placeholder="Answer" oninput="onCaptchaInputChange()">
+          <button type="button" class="btn btn-sound" style="width: auto; padding: 7px 10px;" onclick="generateNewCaptcha()">↻</button>
+        </div>
+        <div id="captchaStatus" class="captcha-status" style="color: #ccc;">Enter the answer first.</div>
+      </div>
+
+      <div id="faucetAdBox" style="background: #17120c; border: 1px dashed #dda15e; border-radius: 10px; padding: 10px; margin-bottom: 10px;">
+        <div style="font-size: 12px; color: #ccc; margin-bottom: 6px;">
+          ⏳ Sponsor Ad Timer: <b id="faucetTimer" style="color: #f1c40f; font-size: 15px;">15</b>s
+        </div>
+        <div id="sponsorWatchStatus" style="font-size: 11px; color: #ffeaa7; margin-bottom: 6px;">
+          Solve captcha, then click Open Sponsor Ad to start 15s timer.
+        </div>
+        <button type="button" id="openSponsorAdBtn" class="smartlink-open-btn" disabled onclick="openAndTrackSponsorAd()">
+          🚀 Open Sponsor Ad
+        </button>
+        <div id="sponsorFallbackBox" class="direct-sponsor-fallback" style="display:none;"></div>
+        <div class="modal-ad-banner" id="faucetAdSlot" style="margin-top: 10px;"></div>
+      </div>
+
+      <button id="faucetCollectBtn" class="btn btn-ludo" disabled onclick="collectFaucetReward()">
+        ✅ Claim 0.00000100 DOGE
+      </button>
+      <button class="btn" style="background: #c0392b; margin-top: 8px;" onclick="closeFaucetModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- MATCHMAKING LOBBY MODAL -->
+  <div id="lobbyModal" class="modal">
+    <div class="modal-content" style="max-width: 410px;">
+      <h3 id="lobbyModalTitle" style="color: #f1c40f; margin-bottom: 6px;">🔎 Finding Real Players...</h3>
+      <p id="lobbyStatusText" style="font-size: 12.5px; color: #f5ebd6; margin: 8px 0;">
+        Checking active players in lobby...
+      </p>
+      <div style="font-size: 22px; font-weight: 900; color: #2ed573; margin: 8px 0;">
+        ⏱️ <span id="lobbyCountdown">30</span>s
+      </div>
+      <div id="lobbyRuleNote" style="font-size: 10.5px; color: #ffeaa7; margin-bottom: 8px;">
+        Real players join first • Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win
+      </div>
+      <div id="lobbyPlayersList" style="font-size: 11px; color: #ccc; background: rgba(0,0,0,0.4); border: 1px solid #dda15e; border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: left;">
+        Waiting for lobby data...
+      </div>
+      <button id="startWithBotsNowBtn" class="btn btn-bots-now" style="margin-bottom: 6px;" onclick="startWithBotsNow()">🤖 Start Now With Bots (200 Satoshi Win)</button>
+      <button class="btn" style="background: #c0392b;" onclick="cancelLobbyMatchmaking()">Cancel &amp; Refund Entry</button>
+      <div class="modal-ad-banner" id="lobbyAdSlot"></div>
+    </div>
+  </div>
+
+  <!-- LUDO BOARD MODAL -->
   <div id="ludoModal" class="modal">
     <div class="ludo-modal-box">
       <div class="ludo-board-wrap">
@@ -1057,61 +1122,558 @@
 
       <div class="ludo-controls">
         <div class="ludo-top-bar">
-          <div id="turnBanner" class="turn-banner" style="flex:1; background:#e74c3c;">🎲 Ludo Match</div>
-          <div id="turnTimer" class="timer-badge">30s</div>
+          <h3 id="potRewardTitle" style="color: #f1c40f; font-size: 12px;">🏆 Win: 0.00000350 DOGE</h3>
+          <button id="modalSoundBtn" class="btn btn-sound" style="width:auto;" onclick="toggleSound()">🔊</button>
+        </div>
+        <div id="turnBanner" class="turn-banner" style="background: #e74c3c;">WAITING...</div>
+        <div id="timerBadge" class="timer-badge">⏳ Turn Time Left: 30s</div>
+
+        <div class="player-legend">
+          <div id="leg0" class="leg-item" style="background:#e74c3c;">🔴 Red</div>
+          <div id="leg1" class="leg-item" style="background:#27ae60;">🟢 Green</div>
+          <div id="leg2" class="leg-item" style="background:#f39c12;">🟡 Yellow</div>
+          <div id="leg3" class="leg-item" style="background:#2980b9;">🔵 Blue</div>
         </div>
 
         <div class="dice-container">
-          <div id="diceFace" class="dice-face">🎲</div>
-          <button id="rollDiceBtn" class="btn btn-ludo" style="width:auto; padding:9px 14px;" onclick="rollDice()">Roll Dice</button>
+          <div id="diceBox" class="dice-face">🎲</div>
+          <button id="rollDiceBtn" class="btn btn-ludo" style="width: auto; padding: 11px 14px; font-size: 12px;" onclick="handleHumanRoll()">🎲 ROLL DICE</button>
         </div>
 
-        <div id="ludoStatusLog" class="ludo-status-log"></div>
-
-        <div class="player-legend">
-          <div class="leg-item" style="background:#e74c3c;">🔴 Red (P1)</div>
-          <div class="leg-item" style="background:#27ae60;">🟢 Green (P2)</div>
-          <div class="leg-item" style="background:#f1c40f; color:#111; text-shadow:none;">🟡 Yellow (P3)</div>
-          <div class="leg-item" style="background:#2980b9;">🔵 Blue (P4)</div>
-        </div>
-
-        <div id="gameplayAdSlot" class="modal-ad-banner"></div>
-
-        <button type="button" class="btn btn-leave" onclick="leaveLudoMatch()">🚪 Leave Match</button>
+        <div style="font-size: 11px; color: #f1c40f;" id="actionHint">Wait for your turn</div>
+        <div class="ludo-status-log" id="ludoLog">Match started!</div>
+        <button class="btn btn-leave" onclick="leaveGameDuringMatch()">🚪 Leave Game (Auto-Bot)</button>
+        <div class="modal-ad-banner" id="gameplayAdSlot"></div>
       </div>
     </div>
   </div>
 
-  <!-- WIN RESULT MODAL -->
+  <!-- WIN & DEPOSIT POPUP MODAL -->
   <div id="winResultModal" class="modal">
     <div class="win-card">
-      <h2 style="color:#f1c40f; font-size:20px;">🏆 Victory!</h2>
-      <div class="win-amount-box">
-        <div style="font-size:11px; color:#ddd;">Reward Credited</div>
-        <div id="winRewardText" class="win-amount-val">+0.00000350 DOGE</div>
+      <div style="font-size: 38px; line-height: 1; margin-bottom: 6px;">🎆🏆🎆</div>
+      <h2 id="winResultTitle" style="color: #f1c40f; font-size: 19px; margin-bottom: 4px;">YOU WON THE MATCH!</h2>
+      <p id="winResultSubtitle" style="font-size: 12px; color: #f5ebd6;">Reward has been deposited to your balance.</p>
+
+      <div id="winDepositBox" class="win-amount-box">
+        <div style="font-size: 10.5px; color: #ffeaa7; text-transform: uppercase; letter-spacing: 0.6px;">Deposited Reward</div>
+        <div id="winAmountText" class="win-amount-val">+0.00000350 DOGE</div>
       </div>
-      <div id="winNewBalanceText" class="win-balance-line">New Balance: ... DOGE</div>
-      <button type="button" class="btn btn-ludo" onclick="closeWinResultModal()">🎉 Awesome!</button>
+
+      <div id="winBalanceText" class="win-balance-line">Current Balance: 0.00000000 DOGE</div>
+
+      <button type="button" class="btn btn-ludo" style="padding: 10px 14px; font-size: 13px;" onclick="backToHomeFromWinModal()">
+        🏠 Back to Home
+      </button>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div id="withdrawModal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <h3 style="color: #f39c12; margin-bottom: 5px;">💸 Instant FaucetPay Payout</h3>
+      <p style="font-size: 11px; color: #ccc;">
+        Min: <b>10,000 Sat (0.00010000 DOGE)</b> • Max: <b>Available Balance</b> • <b>0 Fees</b>
+      </p>
+
+      <div id="withdrawAvailText" style="font-size: 11px; color: #ffeaa7; margin: 6px 0 4px; text-align: left;">
+        Available Balance: <b>0.00000000 DOGE</b>
+      </div>
+
+      <input type="email" id="faucetEmail" placeholder="Registered FaucetPay Email">
+
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+        <input type="number" id="withdrawAmountInput" step="0.00000001" min="0.00010000" placeholder="Amount in DOGE (e.g. 0.00010000)" style="flex: 1; margin: 0;">
+        <button type="button" class="btn btn-sound" style="width: auto; padding: 8px 9px; font-size: 10.5px;" onclick="setWithdrawMinAmount()">MIN</button>
+        <button type="button" class="btn btn-faucet" style="width: auto; padding: 8px 9px; font-size: 10.5px;" onclick="setWithdrawMaxAmount()">MAX</button>
+      </div>
+
+      <div style="font-size: 10px; color: #ddd; margin-top: 4px; text-align: left;">
+        Min: 0.00010000 DOGE (10,000 Sat) | Max: Your full playable balance
+      </div>
+
+      <button id="withdrawSubmitBtn" class="btn btn-ludo" style="margin-top: 8px;" onclick="submitWithdraw()">Withdraw Amount (0 Fee)</button>
+      <button class="btn" style="background: #c0392b; margin-top: 6px;" onclick="closeWithdrawModal()">Cancel</button>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
-    const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = 'https://sikhfrebddmqafxpciiy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_uYxcSN4EkMdpMLnVuXa1gA_xO0acfh3';
+    const SUPPORT_EMAIL = 'support@dogevillage.game';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentUser = null;
+    const MONETAG_DIRECT_LINK_URL = 'https://uplcm.com/4/12380559';
+    const SPONSOR_AD_SECONDS = 15;
+    const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
+
+    function getSponsorDirectLinkUrl() {
+      return (MONETAG_DIRECT_LINK_URL || '').trim();
+    }
+
+    // ==========================================
+    // INFO HUB
+    // ==========================================
+    function switchInfoTab(tabKey) {
+      const panels = {
+        support: 'infoPanelSupport',
+        about: 'infoPanelAbout',
+        earn: 'infoPanelEarn',
+        terms: 'infoPanelTerms'
+      };
+      const buttons = {
+        support: 'tabBtnSupport',
+        about: 'tabBtnAbout',
+        earn: 'tabBtnEarn',
+        terms: 'tabBtnTerms'
+      };
+
+      Object.keys(panels).forEach((key) => {
+        const panelEl = document.getElementById(panels[key]);
+        const btnEl = document.getElementById(buttons[key]);
+        if (panelEl) panelEl.style.display = (key === tabKey) ? 'block' : 'none';
+        if (btnEl) btnEl.classList.toggle('active', key === tabKey);
+      });
+    }
+
+    function openInfoHub(tabKey = 'support') {
+      const emailEl = document.getElementById('supportEmailText');
+      if (emailEl) emailEl.innerText = SUPPORT_EMAIL;
+      const fb = document.getElementById('contactFeedback');
+      if (fb) fb.innerText = '';
+      switchInfoTab(tabKey);
+      document.getElementById('infoHubModal').style.display = 'flex';
+    }
+
+    function closeInfoHub() {
+      document.getElementById('infoHubModal').style.display = 'none';
+    }
+
+    function submitContactUsForm() {
+      const subj = (document.getElementById('contactSubjectInput')?.value || 'Doge Village Support').trim();
+      const body = (document.getElementById('contactMessageInput')?.value || '').trim();
+      const fb = document.getElementById('contactFeedback');
+
+      if (!body) {
+        if (fb) {
+          fb.style.color = '#ff4757';
+          fb.innerText = '⚠️ Please enter your message before sending.';
+        }
+        return;
+      }
+
+      const userTag = currentUser ? `User: ${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'User: Guest';
+      const fullBody = `${body}\n\n---\n${userTag}`;
+      const mailtoLink = `mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(fullBody)}`;
+
+      try {
+        window.location.href = mailtoLink;
+      } catch (_) {}
+
+      if (fb) {
+        fb.style.color = '#2ed573';
+        fb.innerText = `✅ Support message ready for ${SUPPORT_EMAIL}.`;
+      }
+    }
+
+    async function copySupportDetails() {
+      const subj = (document.getElementById('contactSubjectInput')?.value || 'Doge Village Support').trim();
+      const body = (document.getElementById('contactMessageInput')?.value || '').trim();
+      const userTag = currentUser ? `${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'Guest';
+      const summary = `Support Email: ${SUPPORT_EMAIL}\nAccount: ${userTag}\nSubject: ${subj}\nMessage: ${body || '(No message typed)'}`;
+      const fb = document.getElementById('contactFeedback');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        if (fb) {
+          fb.style.color = '#2ed573';
+          fb.innerText = '📋 Support details copied to clipboard!';
+        }
+      } catch (_) {
+        if (fb) {
+          fb.style.color = '#ffeaa7';
+          fb.innerText = `Contact us at: ${SUPPORT_EMAIL}`;
+        }
+      }
+    }
+
+    const LUDO_TIERS = {
+      1: {
+        id: 1,
+        name: 'Option 1: Starter (Real + Bots)',
+        entryFee: 0.00000100,
+        fullWin: 0.00000350,
+        botSkipWin: 0.00000200,
+        allowBots: true,
+        entryLabel: '100 Satoshi',
+        winLabel: '350 Satoshi'
+      },
+      2: {
+        id: 2,
+        name: 'Option 2: Bronze (Only Real Players)',
+        entryFee: 0.00001000,
+        fullWin: 0.00003500,
+        botSkipWin: 0.00003500,
+        allowBots: false,
+        entryLabel: '1,000 Satoshi',
+        winLabel: '3,500 Satoshi'
+      },
+      3: {
+        id: 3,
+        name: 'Option 3: Silver (Only Real Players)',
+        entryFee: 0.00010000,
+        fullWin: 0.00035000,
+        botSkipWin: 0.00035000,
+        allowBots: false,
+        entryLabel: '10k Satoshi',
+        winLabel: '35k Satoshi'
+      },
+      4: {
+        id: 4,
+        name: 'Option 4: Gold (Only Real Players)',
+        entryFee: 0.00100000,
+        fullWin: 0.00350000,
+        botSkipWin: 0.00350000,
+        allowBots: false,
+        entryLabel: '100k Satoshi',
+        winLabel: '350k Satoshi'
+      }
+    };
+
+    const FAUCET_REWARD_DOGE = 0.00000100;
+    const FAUCET_COOLDOWN_MS = 60000;
+
+    let selectedTier = 1;
+
+    // ==========================================
+    // FIREWORKS ANIMATION ENGINE
+    // ==========================================
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwParticles = [];
+    let fwRafId = null;
+    let fwBurstInterval = null;
+    let fwStopTimeout = null;
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeFireworksCanvas);
+
+    function spawnFireworkBurst() {
+      const w = fwCanvas.width || window.innerWidth;
+      const h = fwCanvas.height || window.innerHeight;
+      const originX = w * (0.2 + Math.random() * 0.6);
+      const originY = h * (0.18 + Math.random() * 0.36);
+      const palette = ['#f1c40f', '#2ed573', '#ff4757', '#1e90ff', '#ff9ff3', '#ffa502'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 34;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 4.5;
+        fwParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.015 + Math.random() * 0.012,
+          radius: 2.2 + Math.random() * 2.2,
+          color
+        });
+      }
+    }
+
+    function renderFireworksFrame() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.065;
+        p.vx *= 0.99;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = Math.max(0, p.alpha);
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fwCtx.fillStyle = p.color;
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      if (fwParticles.length > 0 || fwBurstInterval) {
+        fwRafId = requestAnimationFrame(renderFireworksFrame);
+      } else {
+        fwCanvas.style.display = 'none';
+      }
+    }
+
+    function startFireworks(durationMs = 4500) {
+      stopFireworks();
+      resizeFireworksCanvas();
+      fwCanvas.style.display = 'block';
+      spawnFireworkBurst();
+      setTimeout(spawnFireworkBurst, 220);
+
+      fwBurstInterval = setInterval(() => {
+        spawnFireworkBurst();
+      }, 520);
+
+      renderFireworksFrame();
+
+      fwStopTimeout = setTimeout(() => {
+        if (fwBurstInterval) {
+          clearInterval(fwBurstInterval);
+          fwBurstInterval = null;
+        }
+      }, durationMs);
+    }
+
+    function stopFireworks() {
+      if (fwBurstInterval) {
+        clearInterval(fwBurstInterval);
+        fwBurstInterval = null;
+      }
+      if (fwStopTimeout) {
+        clearTimeout(fwStopTimeout);
+        fwStopTimeout = null;
+      }
+      if (fwRafId) {
+        cancelAnimationFrame(fwRafId);
+        fwRafId = null;
+      }
+      fwParticles = [];
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      fwCanvas.style.display = 'none';
+    }
+
+    function openWinDepositModal(isWinner, creditedAmt, winnerName, currentBal) {
+      const titleEl = document.getElementById('winResultTitle');
+      const subEl = document.getElementById('winResultSubtitle');
+      const depositBox = document.getElementById('winDepositBox');
+      const amtEl = document.getElementById('winAmountText');
+      const balEl = document.getElementById('winBalanceText');
+
+      if (isWinner) {
+        titleEl.innerText = 'YOU WON THE MATCH!';
+        subEl.innerText = 'Reward has been deposited to your wallet balance.';
+        depositBox.style.display = 'block';
+        amtEl.innerText = `+${Number(creditedAmt).toFixed(8)} DOGE`;
+        balEl.innerText = `Updated Balance: ${Number(currentBal).toFixed(8)} DOGE`;
+        startFireworks(5000);
+      } else {
+        titleEl.innerText = 'MATCH FINISHED';
+        subEl.innerText = `Winner: ${winnerName}`;
+        depositBox.style.display = 'none';
+        balEl.innerText = `Current Balance: ${Number(currentBal).toFixed(8)} DOGE`;
+      }
+
+      document.getElementById('winResultModal').style.display = 'flex';
+    }
+
+    async function backToHomeFromWinModal() {
+      stopFireworks();
+      document.getElementById('winResultModal').style.display = 'none';
+      resetAllMatchAndLobbyState();
+      unmountAdBanner('gameplayAdSlot');
+      document.getElementById('ludoModal').style.display = 'none';
+      toggleMobileDashboard(false);
+      await loadPlayerWallet();
+      await fetchWellPool();
+    }
+
+    function createBannerElement() {
+      const directUrl = getSponsorDirectLinkUrl();
+      if (directUrl) {
+        const link = document.createElement('a');
+        link.href = directUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'banner-fallback-link';
+        link.innerText = '📢 Monetag Banner — Open Offer';
+        return link;
+      }
+      const badge = document.createElement('div');
+      badge.className = 'banner-fallback-link';
+      badge.style.cursor = 'default';
+      badge.innerText = '🔔 Monetag In-Page Push (Zone 12380101)';
+      return badge;
+    }
+
+    function mountAdBanner(targetId) {
+      const slot = document.getElementById(targetId);
+      if (!slot) return;
+      slot.innerHTML = '';
+      slot.appendChild(createBannerElement());
+    }
+
+    function unmountAdBanner(targetId) {
+      const slot = document.getElementById(targetId);
+      if (slot) slot.innerHTML = '';
+    }
+
+    // ==========================================
+    // SOUND EFFECTS ENGINE
+    // ==========================================
     let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      const ctxAudio = getAudioCtx();
+      if (!ctxAudio) return;
+      const now = ctxAudio.currentTime + delay;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function sfxDice() {
+      playTone(320, 0.06, 'triangle', 0.07, 0);
+      playTone(440, 0.07, 'triangle', 0.07, 0.06);
+    }
+
+    function sfxMove(isExtra = false) {
+      playTone(520, 0.09, 'sine', 0.08, 0);
+      if (isExtra) {
+        playTone(660, 0.1, 'triangle', 0.09, 0.08);
+        playTone(880, 0.14, 'triangle', 0.09, 0.16);
+      }
+    }
+
+    function sfxCapture() {
+      playTone(220, 0.12, 'sawtooth', 0.09, 0);
+      playTone(150, 0.18, 'sawtooth', 0.09, 0.1);
+      playTone(660, 0.12, 'triangle', 0.09, 0.22);
+    }
+
+    function sfxWin() {
+      playTone(523.25, 0.12, 'triangle', 0.1, 0);
+      playTone(659.25, 0.12, 'triangle', 0.1, 0.12);
+      playTone(783.99, 0.14, 'triangle', 0.1, 0.24);
+      playTone(1046.5, 0.25, 'triangle', 0.12, 0.38);
+    }
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      const btn = document.getElementById('soundToggleBtn');
-      if (btn) btn.textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+      const dashBtn = document.getElementById('soundToggleBtn');
+      const modalBtn = document.getElementById('modalSoundBtn');
+      if (dashBtn) dashBtn.innerText = soundEnabled ? "🔊 Sound ON" : "🔇 Muted";
+      if (modalBtn) modalBtn.innerText = soundEnabled ? "🔊" : "🔇";
+      if (soundEnabled) playTone(600, 0.08, 'sine', 0.07, 0);
     }
 
-    function toggleMobileDashboard() {
+    // ==========================================
+    // PLAYER STATS & STREAK STORAGE
+    // ==========================================
+    let playerStats = { matches: 0, wins: 0, streak: 0 };
+
+    function loadPlayerStats() {
+      const key = currentUser ? `dv_stats_${currentUser.id}` : 'dv_stats_guest';
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (saved && typeof saved.matches === 'number') {
+          playerStats = saved;
+        } else {
+          playerStats = { matches: 0, wins: 0, streak: 0 };
+        }
+      } catch (_) {
+        playerStats = { matches: 0, wins: 0, streak: 0 };
+      }
+      renderPlayerStats();
+    }
+
+    function savePlayerStats() {
+      const key = currentUser ? `dv_stats_${currentUser.id}` : 'dv_stats_guest';
+      localStorage.setItem(key, JSON.stringify(playerStats));
+      renderPlayerStats();
+    }
+
+    function renderPlayerStats() {
+      const wEl = document.getElementById('winsCount');
+      const mEl = document.getElementById('matchesCount');
+      const sEl = document.getElementById('streakCount');
+      if (wEl) wEl.innerText = playerStats.wins;
+      if (mEl) mEl.innerText = playerStats.matches;
+      if (sEl) sEl.innerText = playerStats.streak;
+    }
+
+    let currentUser = null;
+    let playerData = { playable_balance: 0, loan_debt: 0, faucetpay_email: '' };
+    let poolCount = "...";
+
+    let faucetTimerInterval = null;
+    let faucetCooldownUntil = 0;
+    let faucetAdReady = false;
+    let expectedCaptchaAnswer = null;
+    let captchaSolvedForSession = false;
+    let sponsorAdWindowRef = null;
+    let sponsorOpenedAtMs = 0;
+    let remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+
+    let lobbyCountdownInterval = null;
+    let lobbyPollInterval = null;
+    let lobbyChannel = null;
+    let activeRoomId = null;
+    let activeEntryFeePaid = 0;
+    let abandonedRoomIds = new Set();
+    let hasPlayedAnyMatchBefore = false;
+    let botFillInProgress = false;
+    let skippedTimerWithBots = false;
+    let roomLaunchTriggered = false;
+
+    let roomChannel = null;
+    let roomSyncPollInterval = null;
+    let turnClockInterval = null;
+    let botActionBusy = false;
+    let isRollingLocally = false;
+    let isPushingState = false;
+    let lastStateSignature = "";
+    let lastBannerText = "";
+    let lastHintText = "";
+    let lastTimerText = "";
+    let winHandledForRoom = false;
+
+    function toggleMobileDashboard(forceState) {
       const panel = document.getElementById('dashboardPanel');
-      if (panel) panel.classList.toggle('mobile-collapsed');
+      const btn = document.getElementById('mobileSidebarToggleBtn');
+      if (!panel) return;
+      const shouldCollapse = typeof forceState === 'boolean'
+        ? forceState
+        : !panel.classList.contains('mobile-collapsed');
+      panel.classList.toggle('mobile-collapsed', shouldCollapse);
+      if (btn) {
+        btn.innerHTML = shouldCollapse ? '☰ Menu &amp; Wallet' : '✕ Hide Menu';
+      }
     }
 
     function openAuthFromWelcome() {
@@ -1120,83 +1682,2023 @@
     }
 
     function backToWelcome() {
-      document.getElementById('authModal').style.display = 'none';
       if (!currentUser) {
+        document.getElementById('authModal').style.display = 'none';
         document.getElementById('welcomeScreen').style.display = 'block';
       }
     }
 
-    function openInfoHub(tab = 'support') {
-      document.getElementById('infoHubModal').style.display = 'flex';
-      switchInfoTab(tab);
+    setInterval(() => {
+      const bubble = document.getElementById('waveBubble');
+      bubble.style.display = 'block';
+      setTimeout(() => { bubble.style.display = 'none'; }, 6000);
+    }, 60000);
+
+    window.onload = async () => {
+      mountAdBanner('homeAdBox');
+      mountAdBanner('centerBottomAdDock');
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        document.getElementById('welcomeScreen').style.display = 'none';
+        document.getElementById('authModal').style.display = 'none';
+        await loadPlayerWallet();
+      } else {
+        document.getElementById('authModal').style.display = 'none';
+        document.getElementById('welcomeScreen').style.display = 'block';
+      }
+      loadPlayerStats();
+      await fetchWellPool();
+      drawBoard();
+    };
+
+    function sanitizeUsername(raw) {
+      return (raw || '')
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, '')
+        .slice(0, 20);
     }
 
-    function closeInfoHub() {
-      document.getElementById('infoHubModal').style.display = 'none';
+    function isValidUsername(name) {
+      return typeof name === 'string' && name.length >= 8 && name.length <= 20;
     }
 
-    function switchInfoTab(tab) {
-      const tabs = ['support', 'about', 'earn', 'terms'];
-      tabs.forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        const btn = document.getElementById('tabBtn' + cap);
-        const panel = document.getElementById('infoPanel' + cap);
-        if (btn) btn.classList.toggle('active', t === tab);
-        if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+    function getDisplayUsername(user, playerRow) {
+      const fromRow = sanitizeUsername(playerRow?.username || '');
+      if (fromRow) return fromRow;
+      const fromMeta = sanitizeUsername(user?.user_metadata?.username || '');
+      if (fromMeta) return fromMeta;
+      const shortId = (user?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
+      return shortId ? `Player_${shortId}` : 'DogePlayer01';
+    }
+
+    async function ensurePlayerUsername(user, preferredUsername = '') {
+      if (!user) return 'DogePlayer01';
+      const { data: existingRow } = await db
+        .from('players')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      const chosen = sanitizeUsername(preferredUsername) || getDisplayUsername(user, existingRow);
+
+      if (existingRow) {
+        if (!sanitizeUsername(existingRow.username || '')) {
+          await db
+            .from('players')
+            .update({ username: chosen })
+            .eq('id', user.id);
+        }
+        return chosen;
+      }
+
+      const { data: insertedRow } = await db
+        .from('players')
+        .upsert({
+          id: user.id,
+          username: chosen,
+          playable_balance: 0,
+          loan_debt: 0
+        }, { onConflict: 'id' })
+        .select()
+        .single();
+
+      return sanitizeUsername(insertedRow?.username || '') || chosen;
+    }
+
+    async function signupUser() {
+      const rawUsername = document.getElementById('authUsername').value;
+      const username = sanitizeUsername(rawUsername);
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+
+      if (!isValidUsername(username)) {
+        return alert("⚠️ Username must be 8–20 characters long (letters, numbers, _ or -; minimum 8 characters).");
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username }
+        }
       });
+      if (error) return alert("Signup Error: " + error.message);
+
+      if (data.user) {
+        await ensurePlayerUsername(data.user, username);
+      }
+
+      alert(`Account created! Your display username is @${username}`);
+      if (data.session) {
+        currentUser = data.user;
+        document.getElementById('authModal').style.display = 'none';
+        document.getElementById('welcomeScreen').style.display = 'none';
+        loadPlayerStats();
+        await loadPlayerWallet();
+      }
     }
 
-    function submitContactUsForm() {
-      const subj = document.getElementById('contactSubjectInput').value.trim() || 'Doge Village Support';
-      const msg = document.getElementById('contactMessageInput').value.trim();
-      const fb = document.getElementById('contactFeedback');
-      if (!msg) {
-        fb.textContent = '⚠️ Please enter your message first.';
+    async function loginUser() {
+      const rawUsername = document.getElementById('authUsername').value;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return alert("Login Error: " + error.message);
+      currentUser = data.user;
+      await ensurePlayerUsername(currentUser, rawUsername);
+      document.getElementById('authModal').style.display = 'none';
+      document.getElementById('welcomeScreen').style.display = 'none';
+      loadPlayerStats();
+      await loadPlayerWallet();
+    }
+
+    async function logoutUser() {
+      await db.auth.signOut();
+      location.reload();
+    }
+
+    async function loadPlayerWallet() {
+      if (!currentUser) return;
+      const { data } = await db.from('players').select('*').eq('id', currentUser.id).single();
+      const uname = getDisplayUsername(currentUser, data);
+      document.getElementById('userEmail').innerText = `@${uname}`;
+      if (data) {
+        playerData = { ...data, username: uname };
+        document.getElementById('balance').innerText = Number(data.playable_balance).toFixed(8);
+        document.getElementById('debt').innerText = Number(data.loan_debt).toFixed(4);
+      }
+    }
+
+    async function fetchWellPool() {
+      const { data } = await db.from('house_vault').select('pool_count').eq('id', 1).single();
+      if (data && data.pool_count !== undefined) {
+        poolCount = data.pool_count;
+      } else {
+        poolCount = 3;
+      }
+      document.getElementById('poolCount').innerText = poolCount;
+    }
+
+    async function joinWellPool() {
+      if (!currentUser) return openAuthFromWelcome();
+      if (Number(playerData.playable_balance) < 1.0000) {
+        return alert("⚠️ You need at least 1.00 DOGE in your balance to join the Well Pool!");
+      }
+
+      const { data, error } = await db.rpc('join_doge_well');
+      if (error) return alert("Error: " + error.message);
+      if (!data.success) return alert(data.message);
+
+      poolCount = data.pool_count;
+      document.getElementById('poolCount').innerText = poolCount;
+
+      await loadPlayerWallet();
+
+      if (data.hit_target) {
+        alert("🎉 DOGE Well Target Reached (10/10)!\nYou won 10.00 DOGE!");
+      } else {
+        alert("✅ Successfully added 1 DOGE to Well Queue! Pool: " + poolCount + "/10");
+      }
+    }
+
+    // ==========================================
+    // FAUCET
+    // ==========================================
+    function clearFaucetTimer() {
+      if (faucetTimerInterval) {
+        clearInterval(faucetTimerInterval);
+        faucetTimerInterval = null;
+      }
+    }
+
+    function closeSponsorAdWindowIfOpen() {
+      try {
+        if (sponsorAdWindowRef && !sponsorAdWindowRef.closed) {
+          sponsorAdWindowRef.close();
+        }
+      } catch (_) {}
+      sponsorAdWindowRef = null;
+      sponsorOpenedAtMs = 0;
+    }
+
+    function hideSponsorFallback() {
+      const fb = document.getElementById('sponsorFallbackBox');
+      if (fb) {
+        fb.style.display = 'none';
+        fb.innerHTML = '';
+      }
+    }
+
+    function showSponsorFallback(reasonText) {
+      const fb = document.getElementById('sponsorFallbackBox');
+      if (!fb) return;
+      const directUrl = getSponsorDirectLinkUrl();
+      fb.style.display = 'block';
+      if (directUrl) {
+        fb.innerHTML = `${reasonText}<br><a href="${directUrl}" target="_blank" rel="noopener noreferrer" onclick="beginSponsorTimerFromFallback()">👉 Open Monetag Direct Link</a>`;
+      } else {
+        fb.innerHTML = `${reasonText}<br><span style="color:#f1c40f;">Paste your Monetag Direct Link URL in MONETAG_DIRECT_LINK_URL.</span>`;
+      }
+    }
+
+    function closeFaucetModal() {
+      clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
+      unmountAdBanner('faucetAdSlot');
+      document.getElementById('faucetModal').style.display = 'none';
+    }
+
+    function resetSponsorProgress(messageText = "Solve captcha, then click Open Sponsor Ad to start 15s timer.") {
+      clearFaucetTimer();
+      faucetAdReady = false;
+      sponsorOpenedAtMs = 0;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      document.getElementById('faucetTimer').innerText = String(SPONSOR_AD_SECONDS);
+      document.getElementById('faucetCollectBtn').disabled = true;
+      const watchEl = document.getElementById('sponsorWatchStatus');
+      if (watchEl) {
+        watchEl.style.color = '#ffeaa7';
+        watchEl.innerText = messageText;
+      }
+    }
+
+    function generateNewCaptcha() {
+      const ops = ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let a = Math.floor(Math.random() * 12) + 3;
+      let b = Math.floor(Math.random() * 9) + 2;
+
+      if (op === '-') {
+        if (b > a) [a, b] = [b, a];
+        expectedCaptchaAnswer = a - b;
+      } else if (op === '×') {
+        a = Math.floor(Math.random() * 7) + 2;
+        b = Math.floor(Math.random() * 7) + 2;
+        expectedCaptchaAnswer = a * b;
+      } else {
+        expectedCaptchaAnswer = a + b;
+      }
+
+      captchaSolvedForSession = false;
+      closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
+      resetSponsorProgress("Solve captcha, then click Open Sponsor Ad to start 15s timer.");
+
+      document.getElementById('captchaQuestion').innerText = `${a} ${op} ${b} = ?`;
+      const inputEl = document.getElementById('captchaInput');
+      inputEl.value = '';
+      inputEl.disabled = false;
+      document.getElementById('openSponsorAdBtn').disabled = true;
+
+      const statusEl = document.getElementById('captchaStatus');
+      statusEl.style.color = '#ccc';
+      statusEl.innerText = 'Enter the answer to unlock Sponsor Ad button.';
+    }
+
+    function startSponsorWatchCountdown() {
+      clearFaucetTimer();
+      faucetAdReady = false;
+      sponsorOpenedAtMs = Date.now();
+      const timerEl = document.getElementById('faucetTimer');
+      const collectBtn = document.getElementById('faucetCollectBtn');
+      const watchEl = document.getElementById('sponsorWatchStatus');
+
+      timerEl.innerText = String(remainingSponsorSeconds);
+      collectBtn.disabled = true;
+      if (watchEl) {
+        watchEl.style.color = '#f1c40f';
+        watchEl.innerText = `Sponsor session active! Keep it open for ${remainingSponsorSeconds}s...`;
+      }
+
+      faucetTimerInterval = setInterval(() => {
+        if (document.getElementById('faucetModal').style.display !== 'flex') {
+          clearFaucetTimer();
+          return;
+        }
+
+        const openDurationSec = (Date.now() - sponsorOpenedAtMs) / 1000;
+        if (sponsorAdWindowRef && sponsorAdWindowRef.closed && openDurationSec >= 3 && remainingSponsorSeconds > 0) {
+          clearFaucetTimer();
+          faucetAdReady = false;
+          remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+          timerEl.innerText = String(SPONSOR_AD_SECONDS);
+          collectBtn.disabled = true;
+          if (watchEl) {
+            watchEl.style.color = '#ff4757';
+            watchEl.innerText = '⚠️ Sponsor tab closed early! Click Open Sponsor Ad again and stay 15s.';
+          }
+          return;
+        }
+
+        remainingSponsorSeconds -= 1;
+        timerEl.innerText = String(Math.max(0, remainingSponsorSeconds));
+
+        if (remainingSponsorSeconds <= 0) {
+          clearFaucetTimer();
+          faucetAdReady = true;
+          collectBtn.disabled = false;
+          if (watchEl) {
+            watchEl.style.color = '#2ed573';
+            watchEl.innerText = '✅ 15s sponsor step completed! You can claim now.';
+          }
+        } else if (watchEl) {
+          watchEl.style.color = '#f1c40f';
+          watchEl.innerText = `Sponsor session active! Keep it open for ${remainingSponsorSeconds}s...`;
+        }
+      }, 1000);
+    }
+
+    function beginSponsorTimerFromFallback() {
+      if (!captchaSolvedForSession) return;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      startSponsorWatchCountdown();
+    }
+
+    function openAndTrackSponsorAd() {
+      if (!captchaSolvedForSession) {
+        return alert("⚠️ Please solve the captcha first!");
+      }
+
+      const directUrl = getSponsorDirectLinkUrl();
+      if (!directUrl) {
+        return alert("⚠️ Please set your Monetag Direct Link URL in MONETAG_DIRECT_LINK_URL first!");
+      }
+
+      closeSponsorAdWindowIfOpen();
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+      faucetAdReady = false;
+
+      const win = window.open(directUrl, '_blank', 'noopener,noreferrer');
+      showSponsorFallback("Direct Link ad opened — keep it open for 15 seconds to unlock claim:");
+
+      if (win) {
+        sponsorAdWindowRef = win;
+      }
+      startSponsorWatchCountdown();
+    }
+
+    function openFaucetModal() {
+      if (!currentUser) return openAuthFromWelcome();
+
+      const now = Date.now();
+      if (now < faucetCooldownUntil) {
+        const secsLeft = Math.ceil((faucetCooldownUntil - now) / 1000);
+        return alert(`⏳ Please wait ${secsLeft}s before next faucet claim!`);
+      }
+
+      clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
+      faucetAdReady = false;
+      captchaSolvedForSession = false;
+      remainingSponsorSeconds = SPONSOR_AD_SECONDS;
+
+      const checkbox = document.getElementById('humanVerifyCheckbox');
+      const captchaBox = document.getElementById('captchaBox');
+      const openBtn = document.getElementById('openSponsorAdBtn');
+      const collectBtn = document.getElementById('faucetCollectBtn');
+      const timerEl = document.getElementById('faucetTimer');
+
+      checkbox.checked = false;
+      captchaBox.style.display = 'none';
+      openBtn.disabled = true;
+      collectBtn.disabled = true;
+      timerEl.innerText = String(SPONSOR_AD_SECONDS);
+      resetSponsorProgress("Check Human Check & solve captcha first.");
+
+      mountAdBanner('faucetAdSlot');
+      document.getElementById('faucetModal').style.display = 'flex';
+    }
+
+    function onHumanCheckChange() {
+      const checkbox = document.getElementById('humanVerifyCheckbox');
+      const captchaBox = document.getElementById('captchaBox');
+      const openBtn = document.getElementById('openSponsorAdBtn');
+
+      clearFaucetTimer();
+      closeSponsorAdWindowIfOpen();
+      hideSponsorFallback();
+      faucetAdReady = false;
+      captchaSolvedForSession = false;
+      openBtn.disabled = true;
+      resetSponsorProgress("Solve captcha, then click Open Sponsor Ad to start 15s timer.");
+
+      if (!checkbox.checked) {
+        captchaBox.style.display = 'none';
         return;
       }
-      const mailto = `mailto:support@dogevillage.game?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-      window.location.href = mailto;
-      fb.textContent = '✅ Mail client opened (or copy support@dogevillage.game).';
+
+      captchaBox.style.display = 'block';
+      generateNewCaptcha();
     }
 
-    function copySupportDetails() {
-      const fb = document.getElementById('contactFeedback');
-      navigator.clipboard?.writeText('support@dogevillage.game').then(() => {
-        fb.textContent = '📋 Copied support@dogevillage.game!';
-      }).catch(() => {
-        fb.textContent = 'Support Email: support@dogevillage.game';
+    function onCaptchaInputChange() {
+      if (captchaSolvedForSession) return;
+      const rawVal = document.getElementById('captchaInput').value.trim();
+      if (rawVal === '') return;
+      const val = Number(rawVal);
+      const statusEl = document.getElementById('captchaStatus');
+      const openBtn = document.getElementById('openSponsorAdBtn');
+
+      if (val === expectedCaptchaAnswer) {
+        captchaSolvedForSession = true;
+        document.getElementById('captchaInput').disabled = true;
+        openBtn.disabled = false;
+        statusEl.style.color = '#2ed573';
+        statusEl.innerText = '✅ Captcha verified! Click Open Sponsor Ad to start 15s timer.';
+        resetSponsorProgress("Click Open Sponsor Ad now — timer starts when opened.");
+      } else {
+        statusEl.style.color = '#ffeaa7';
+        statusEl.innerText = 'Enter the correct answer to unlock Sponsor Ad.';
+      }
+    }
+
+    async function collectFaucetReward() {
+      const checkbox = document.getElementById('humanVerifyCheckbox');
+      if (!checkbox.checked || !captchaSolvedForSession || !faucetAdReady) {
+        return alert("⚠️ Please solve captcha, open Sponsor Ad, and wait for full 15s!");
+      }
+
+      const collectBtn = document.getElementById('faucetCollectBtn');
+      collectBtn.disabled = true;
+
+      const { data, error } = await db.rpc('claim_faucet_reward', { p_reward: FAUCET_REWARD_DOGE });
+
+      closeFaucetModal();
+
+      if (error || !data?.success) {
+        if (data?.seconds_left) {
+          faucetCooldownUntil = Date.now() + (data.seconds_left * 1000);
+        }
+        return alert("Faucet Notice: " + (error?.message || data?.message || "Claim failed"));
+      }
+
+      faucetCooldownUntil = Date.now() + FAUCET_COOLDOWN_MS;
+      sfxMove(true);
+      await loadPlayerWallet();
+      alert(`🪙 Faucet Claimed! +100 DogeSatoshi (${FAUCET_REWARD_DOGE.toFixed(8)} DOGE) added to your balance.`);
+    }
+
+    async function takeLoan() {
+      if (!currentUser) return openAuthFromWelcome();
+      if (Number(playerData.playable_balance) >= 1.0000) {
+        return alert("⚠️ Your balance is 1.00 DOGE or more! Loans are only for balance < 1.00 DOGE.");
+      }
+      const { data, error } = await db.rpc('borrow_doge');
+      if (error) return alert(error.message);
+      alert(data.message);
+      await loadPlayerWallet();
+    }
+
+    async function repayLoanManual() {
+      if (!currentUser) return openAuthFromWelcome();
+
+      // Fetch latest balance & debt directly from Supabase before repaying
+      const { data: freshPlayer, error: fetchErr } = await db
+        .from('players')
+        .select('playable_balance, loan_debt')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (fetchErr || !freshPlayer) {
+        return alert("Error loading wallet: " + (fetchErr?.message || "Player record not found"));
+      }
+
+      const debt = Number(freshPlayer.loan_debt || 0);
+      const balance = Number(freshPlayer.playable_balance || 0);
+
+      if (debt <= 0) return alert("You have no active loan debt to repay!");
+
+      const repayAmount = debt >= 1.0000 ? 1.0000 : debt;
+
+      if (balance < repayAmount) {
+        return alert(`⚠️ Insufficient balance! You need at least ${repayAmount.toFixed(4)} DOGE playable balance to repay this loan portion.`);
+      }
+
+      // 1. Try secure RPC function first (bypasses client-side RLS block cleanly)
+      const { data: rpcData, error: rpcErr } = await db.rpc('repay_doge_loan');
+      if (!rpcErr && rpcData) {
+        if (rpcData.success === false) {
+          return alert(rpcData.message || "Could not repay loan.");
+        }
+        alert(rpcData.message || `✅ Successfully repaid ${repayAmount.toFixed(4)} DOGE loan!`);
+        await loadPlayerWallet();
+        return;
+      }
+
+      // 2. Fallback to direct table update if RLS policy allows it
+      const nextBalance = Number((balance - repayAmount).toFixed(8));
+      const nextDebt = Number((debt - repayAmount).toFixed(8));
+
+      const { data: updatedRows, error } = await db
+        .from('players')
+        .update({
+          playable_balance: nextBalance,
+          loan_debt: nextDebt
+        })
+        .eq('id', currentUser.id)
+        .select('playable_balance, loan_debt');
+
+      if (error) return alert("Error updating database: " + error.message);
+
+      if (!updatedRows || updatedRows.length === 0) {
+        return alert("⚠️ Supabase RLS ne 'players' table ka direct UPDATE block kiya hua hai! Supabase SQL Editor me 'repay_doge_loan' RPC function run karein.");
+      }
+
+      playerData.playable_balance = updatedRows[0].playable_balance;
+      playerData.loan_debt = updatedRows[0].loan_debt;
+      document.getElementById('balance').innerText = Number(updatedRows[0].playable_balance).toFixed(8);
+      document.getElementById('debt').innerText = Number(updatedRows[0].loan_debt).toFixed(4);
+
+      alert(`✅ Successfully repaid ${repayAmount.toFixed(4)} DOGE loan!`);
+      await loadPlayerWallet();
+    }
+
+    function refreshWithdrawBalanceUI() {
+      const bal = Math.max(0, Number(playerData?.playable_balance || 0));
+      const availEl = document.getElementById('withdrawAvailText');
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (availEl) {
+        availEl.innerHTML = `Available Balance: <b>${bal.toFixed(8)} DOGE</b>`;
+      }
+      if (amtInput) {
+        amtInput.max = bal.toFixed(8);
+      }
+    }
+
+    function setWithdrawMinAmount() {
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        amtInput.value = MIN_WITHDRAW_DOGE.toFixed(8);
+      }
+    }
+
+    function setWithdrawMaxAmount() {
+      const bal = Math.max(0, Number(playerData?.playable_balance || 0));
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        amtInput.value = bal.toFixed(8);
+      }
+    }
+
+    async function openWithdrawModal() {
+      if (!currentUser) return openAuthFromWelcome();
+      if (playerData?.faucetpay_email) {
+        document.getElementById('faucetEmail').value = playerData.faucetpay_email;
+      }
+      await loadPlayerWallet();
+      refreshWithdrawBalanceUI();
+      const bal = Number(playerData?.playable_balance || 0);
+      const amtInput = document.getElementById('withdrawAmountInput');
+      if (amtInput) {
+        if (!amtInput.value) {
+          amtInput.value = bal >= MIN_WITHDRAW_DOGE ? Math.min(bal, MIN_WITHDRAW_DOGE).toFixed(8) : MIN_WITHDRAW_DOGE.toFixed(8);
+        }
+      }
+      document.getElementById('withdrawModal').style.display = 'flex';
+    }
+
+    function closeWithdrawModal() {
+      document.getElementById('withdrawModal').style.display = 'none';
+    }
+
+    async function submitWithdraw() {
+      if (!currentUser) return openAuthFromWelcome();
+      const emailInput = document.getElementById('faucetEmail');
+      const amtInput = document.getElementById('withdrawAmountInput');
+      const submitBtn = document.getElementById('withdrawSubmitBtn');
+      const email = (emailInput?.value || '').trim();
+      const rawAmt = Number(amtInput?.value);
+
+      if (!email || !email.includes('@')) {
+        return alert("Enter valid FaucetPay email!");
+      }
+
+      await loadPlayerWallet();
+      refreshWithdrawBalanceUI();
+      const bal = Number(playerData.playable_balance);
+
+      if (bal < MIN_WITHDRAW_DOGE) {
+        return alert("⚠️ Minimum withdrawal is 10,000 Doge Satoshis (0.00010000 DOGE)!");
+      }
+
+      if (!Number.isFinite(rawAmt) || rawAmt < MIN_WITHDRAW_DOGE) {
+        return alert(`⚠️ Minimum withdrawal amount is ${MIN_WITHDRAW_DOGE.toFixed(8)} DOGE (10,000 Satoshis)!`);
+      }
+
+      const amountToWithdraw = Number(rawAmt.toFixed(8));
+      if (amountToWithdraw > Number(bal.toFixed(8))) {
+        return alert(`⚠️ Amount exceeds your available balance (${bal.toFixed(8)} DOGE)!`);
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const amountSatoshis = Math.round(amountToWithdraw * 100000000);
+        const { data, error } = await db.functions.invoke('faucetpay-withdraw', {
+          body: {
+            faucetpay_email: email,
+            email: email,
+            amount: amountToWithdraw,
+            amount_doge: amountToWithdraw,
+            amount_satoshi: amountSatoshis,
+            amount_satoshis: amountSatoshis,
+            satoshis: amountSatoshis
+          }
+        });
+
+        if (error || !data?.success) {
+          let detailedMsg = data?.message || error?.message || "Payout failed";
+          if (error?.context && typeof error.context.json === 'function') {
+            try {
+              const errBody = await error.context.json();
+              if (errBody?.message || errBody?.error) {
+                detailedMsg = errBody.message || errBody.error;
+              }
+            } catch (_) {}
+          }
+          return alert("Withdraw Error: " + detailedMsg);
+        }
+
+        sfxWin();
+        alert(`✅ ${data.message}`);
+        closeWithdrawModal();
+        await loadPlayerWallet();
+      } catch (err) {
+        alert("Withdraw Error: " + (err?.message || String(err)));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // 4-TIER REAL-PLAYER MATCHMAKING LOBBY
+    // ==========================================
+    function generateUuidV4() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
       });
     }
 
     function openTierSelectModal() {
+      if (!currentUser) return openAuthFromWelcome();
       document.getElementById('tierModal').style.display = 'flex';
     }
 
-    function closeTierModal() {
+    function closeTierSelectModal() {
       document.getElementById('tierModal').style.display = 'none';
     }
 
-    function closeWinResultModal() {
-      document.getElementById('winResultModal').style.display = 'none';
+    async function selectLudoTier(tierId) {
+      if (!LUDO_TIERS[tierId]) return;
+      selectedTier = tierId;
+      closeTierSelectModal();
+      await startLudoMatch(tierId);
     }
 
-    async function initApp() {
-      const { data: { session } } = await sbClient.auth.getSession();
-      currentUser = session?.user || null;
-      if (currentUser) {
-        document.getElementById('welcomeScreen').style.display = 'none';
-        document.getElementById('userEmail').textContent = currentUser.email || 'Player';
+    function getActiveTierConfig() {
+      return LUDO_TIERS[selectedTier] || LUDO_TIERS[1];
+    }
+
+    function getActiveWinRewardDoge() {
+      const cfg = getActiveTierConfig();
+      if (cfg.allowBots && skippedTimerWithBots) {
+        return cfg.botSkipWin;
+      }
+      return cfg.fullWin;
+    }
+
+    function updateRewardHeaderText() {
+      const titleEl = document.getElementById('potRewardTitle');
+      if (titleEl) {
+        titleEl.innerText = `🏆 Win: ${getActiveWinRewardDoge().toFixed(8)} DOGE`;
+      }
+    }
+
+    async function clearLobbyTimersAndChannel() {
+      if (lobbyCountdownInterval) {
+        clearInterval(lobbyCountdownInterval);
+        lobbyCountdownInterval = null;
+      }
+      if (lobbyPollInterval) {
+        clearInterval(lobbyPollInterval);
+        lobbyPollInterval = null;
+      }
+      if (lobbyChannel) {
+        try { await db.removeChannel(lobbyChannel); } catch (_) {}
+        lobbyChannel = null;
+      }
+    }
+
+    async function resetAllMatchAndLobbyState() {
+      await clearLobbyTimersAndChannel();
+      if (turnClockInterval) {
+        clearInterval(turnClockInterval);
+        turnClockInterval = null;
+      }
+      if (roomSyncPollInterval) {
+        clearInterval(roomSyncPollInterval);
+        roomSyncPollInterval = null;
+      }
+      if (roomChannel) {
+        try { await db.removeChannel(roomChannel); } catch (_) {}
+        roomChannel = null;
+      }
+      ludoRunning = false;
+      activeRoomId = null;
+      activeEntryFeePaid = 0;
+      botFillInProgress = false;
+      skippedTimerWithBots = false;
+      roomLaunchTriggered = false;
+      botActionBusy = false;
+      isRollingLocally = false;
+      isPushingState = false;
+      waitingForTokenClick = false;
+      movableTokenIndices = [];
+      winHandledForRoom = false;
+      lastStateSignature = "";
+      lastBannerText = "";
+      lastHintText = "";
+      lastTimerText = "";
+      seatsState = [];
+      mySeatIndex = 0;
+      tokens = [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]];
+      currentTurn = 0;
+      diceValue = 0;
+      sixCount = 0;
+      turnStartedAtMs = Date.now();
+
+      const countdownEl = document.getElementById('lobbyCountdown');
+      if (countdownEl) countdownEl.innerText = "30";
+      const diceBox = document.getElementById('diceBox');
+      if (diceBox) diceBox.innerText = "🎲";
+      const timerBadge = document.getElementById('timerBadge');
+      if (timerBadge) timerBadge.innerText = "⏳ Turn Time Left: 30s";
+    }
+
+    async function cancelLobbyMatchmaking() {
+      const roomToCancel = activeRoomId;
+      const feeToRefund = activeEntryFeePaid;
+      await resetAllMatchAndLobbyState();
+      unmountAdBanner('lobbyAdSlot');
+      document.getElementById('lobbyModal').style.display = 'none';
+
+      if (roomToCancel && currentUser) {
+        try { await db.rpc('leave_ludo_room', { p_room_id: roomToCancel }); } catch (_) {}
+      }
+
+      if (roomToCancel && feeToRefund > 0 && currentUser) {
+        const { data: curPlayer } = await db
+          .from('players')
+          .select('playable_balance')
+          .eq('id', currentUser.id)
+          .single();
+
+        if (curPlayer) {
+          const refundedBal = Number((Number(curPlayer.playable_balance) + feeToRefund).toFixed(8));
+          await db
+            .from('players')
+            .update({ playable_balance: refundedBal })
+            .eq('id', currentUser.id);
+        }
+        await loadPlayerWallet();
+        alert(`↩️ Matchmaking cancelled. Entry fee (${feeToRefund.toFixed(8)} DOGE) refunded!`);
+      }
+
+      const playBtn = document.getElementById('playLudoBtn');
+      if (playBtn) playBtn.disabled = false;
+    }
+
+    function renderLobbyPlayers(players) {
+      const listEl = document.getElementById('lobbyPlayersList');
+      if (!listEl) return;
+      if (!players || players.length === 0) {
+        listEl.innerHTML = "Waiting for players...";
+        return;
+      }
+      listEl.innerHTML = players
+        .map((p, idx) => `${idx + 1}. <b>${p.username}</b> ${p.is_bot ? "🤖 (Bot)" : "👤 (Real)"}`)
+        .join("<br>");
+    }
+
+    async function fetchLobbyRowsForRoom(roomId) {
+      if (!roomId) return [];
+      const { data, error } = await db
+        .from('match_lobby')
+        .select('*')
+        .eq('room_id', roomId)
+        .order('joined_at', { ascending: true });
+
+      if (error || !Array.isArray(data)) return [];
+      const activeRows = data.filter(r => r.status !== 'left' && r.status !== 'cancelled');
+      // Deduplicate same user_id keeping earliest row
+      const seenUsers = new Set();
+      const uniqueRows = [];
+      for (const row of activeRows) {
+        if (!row.is_bot && row.user_id) {
+          if (seenUsers.has(row.user_id)) continue;
+          seenUsers.add(row.user_id);
+        }
+        uniqueRows.push(row);
+      }
+      return uniqueRows;
+    }
+
+    async function syncLobbySnapshot(roomId, cfg) {
+      if (!roomId || roomLaunchTriggered || botFillInProgress) return;
+      const rows = await fetchLobbyRowsForRoom(roomId);
+      if (rows.length === 0) return;
+
+      renderLobbyPlayers(rows);
+      const realCount = rows.filter(r => !r.is_bot).length;
+      const statusTextEl = document.getElementById('lobbyStatusText');
+
+      if (statusTextEl) {
+        statusTextEl.innerText = cfg.allowBots
+          ? `Real players in room: ${realCount}/4 (Total ${rows.length}/4). Waiting up to 30s for full ${cfg.winLabel}...`
+          : `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
+      }
+
+      const shouldStartNow = rows.length >= 4 || rows.some(r => r.status === 'playing');
+      if (shouldStartNow && !roomLaunchTriggered) {
+        roomLaunchTriggered = true;
+        await initOrJoinSharedRoom(roomId, rows);
+      }
+    }
+
+    async function fillBotsAndEnterRoom(isSkipAction = false) {
+      const cfg = getActiveTierConfig();
+      if (!cfg.allowBots) return;
+      if (botFillInProgress || roomLaunchTriggered || !activeRoomId) return;
+      botFillInProgress = true;
+      if (isSkipAction) {
+        skippedTimerWithBots = true;
+      }
+      await clearLobbyTimersAndChannel();
+
+      const statusTextEl = document.getElementById('lobbyStatusText');
+      const countdownEl = document.getElementById('lobbyCountdown');
+      if (countdownEl) countdownEl.innerText = "0";
+      if (statusTextEl) {
+        statusTextEl.innerText = isSkipAction
+          ? "Skipping timer & filling seats with bots (Win reward: 200 Satoshi)..."
+          : "30s finished! Filling seats with bots (Full win reward: 350 Satoshi)...";
+      }
+
+      let finalPlayers = [];
+      const { data: botRpcData, error: botRpcErr } = await db.rpc('fill_bots_and_start', {
+        p_room_id: activeRoomId
+      });
+
+      if (!botRpcErr && botRpcData?.success) {
+        finalPlayers = await fetchLobbyRowsForRoom(activeRoomId);
+      }
+
+      if (!finalPlayers || finalPlayers.length === 0) {
+        const botNames = ['ShibaBot_01', 'DogeMiner_X', 'MoonPup_99', 'AstroDoge_7'];
+        const uname = getDisplayUsername(currentUser, playerData);
+        finalPlayers = [
+          { user_id: currentUser?.id || null, username: uname, is_bot: false, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[0], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[1], is_bot: true, status: 'playing', joined_at: new Date().toISOString() },
+          { user_id: null, username: botNames[2], is_bot: true, status: 'playing', joined_at: new Date().toISOString() }
+        ];
+      }
+
+      botFillInProgress = false;
+      roomLaunchTriggered = true;
+      await initOrJoinSharedRoom(activeRoomId, finalPlayers);
+    }
+
+    async function startWithBotsNow() {
+      await fillBotsAndEnterRoom(true);
+    }
+
+    async function startLudoMatch(tierId = 1) {
+      if (!currentUser) return openAuthFromWelcome();
+
+      await resetAllMatchAndLobbyState();
+
+      const cfg = LUDO_TIERS[tierId] || LUDO_TIERS[1];
+      selectedTier = cfg.id;
+
+      await loadPlayerWallet();
+      const currentBal = Number(playerData.playable_balance);
+      if (currentBal < cfg.entryFee) {
+        return alert(`⚠️ Insufficient balance! ${cfg.name} requires ${cfg.entryLabel} (${cfg.entryFee.toFixed(8)} DOGE).`);
+      }
+
+      const playBtn = document.getElementById('playLudoBtn');
+      if (playBtn) playBtn.disabled = true;
+
+      const uname = getDisplayUsername(currentUser, playerData);
+      const candidateRoomId = generateUuidV4();
+
+      hasPlayedAnyMatchBefore = true;
+      activeRoomId = candidateRoomId;
+
+      const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
+        p_room_id: activeRoomId,
+        p_entry_fee: cfg.entryFee
+      });
+
+      if (entryError || !entryData?.success) {
+        if (playBtn) playBtn.disabled = false;
+        return alert("Entry Fee Error: " + (entryError?.message || entryData?.message || "Could not deduct entry fee"));
+      }
+
+      activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
+      await loadPlayerWallet();
+
+      let matchedRoomId = activeRoomId;
+      let secondsLeft = cfg.allowBots ? 30 : 120;
+      let initialStatus = 'waiting';
+
+      // 1) Shared Deterministic Tier Bucket Room ID (taki agar RLS ya RPC alag room de tab bhi dono real players 100% ek hi room_id me aayein!)
+      const bucketWindowMs = cfg.allowBots ? 45000 : 120000;
+      const bucketIndex = Math.floor(Date.now() / bucketWindowMs);
+      const bucketHex = bucketIndex.toString(16).padStart(12, '0').slice(-12);
+      const sharedBucketRoomId = `00000000-0000-4000-800${cfg.id}-${bucketHex}`;
+
+      // Purane stale rows (jo 2 min se purani waiting hain) is user ke liye cleanup karein
+      try {
+        await db
+          .from('match_lobby')
+          .update({ status: 'left' })
+          .eq('user_id', currentUser.id)
+          .eq('status', 'waiting')
+          .neq('room_id', sharedBucketRoomId);
+      } catch (_) {}
+
+      // Pehle check karein kya current ya pichle active bucket me pehle se koi real player waiting hai
+      const prevBucketHex = Math.max(0, bucketIndex - 1).toString(16).padStart(12, '0').slice(-12);
+      const prevBucketRoomId = `00000000-0000-4000-800${cfg.id}-${prevBucketHex}`;
+
+      let targetRoomId = sharedBucketRoomId;
+      const { data: openWaitingRows } = await db
+        .from('match_lobby')
+        .select('room_id, user_id, is_bot, status, joined_at')
+        .in('room_id', [prevBucketRoomId, sharedBucketRoomId])
+        .eq('status', 'waiting')
+        .order('joined_at', { ascending: true });
+
+      if (Array.isArray(openWaitingRows) && openWaitingRows.length > 0) {
+        const recentCutOff = Date.now() - (cfg.allowBots ? 32000 : 120000);
+        const validPrevRows = openWaitingRows.filter(r =>
+          r.room_id === prevBucketRoomId &&
+          !r.is_bot &&
+          !abandonedRoomIds.has(r.room_id) &&
+          Date.parse(r.joined_at || 0) >= recentCutOff
+        );
+        const validCurrRows = openWaitingRows.filter(r =>
+          r.room_id === sharedBucketRoomId &&
+          !r.is_bot &&
+          !abandonedRoomIds.has(r.room_id) &&
+          Date.parse(r.joined_at || 0) >= recentCutOff
+        );
+
+        if (validPrevRows.length > 0 && validPrevRows.length < 4) {
+          targetRoomId = prevBucketRoomId;
+        } else if (validCurrRows.length < 4) {
+          targetRoomId = sharedBucketRoomId;
+        }
+      }
+
+      matchedRoomId = targetRoomId;
+      activeRoomId = matchedRoomId;
+
+      const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
+      const alreadyInRoom = existingCheck.some(r => r.user_id === currentUser.id);
+      if (!alreadyInRoom) {
+        const { error: insErr } = await db.from('match_lobby').insert({
+          room_id: matchedRoomId,
+          user_id: currentUser.id,
+          username: uname,
+          is_bot: false,
+          status: 'waiting',
+          joined_at: new Date().toISOString()
+        });
+        if (insErr) {
+          console.error("match_lobby insert error:", insErr.message);
+        }
+      }
+
+      const refreshedLobby = await fetchLobbyRowsForRoom(matchedRoomId);
+      const oldestJoinedMs = refreshedLobby?.[0]?.joined_at ? Date.parse(refreshedLobby[0].joined_at) : Date.now();
+      const elapsedLobbySec = Math.max(0, Math.floor((Date.now() - oldestJoinedMs) / 1000));
+      secondsLeft = cfg.allowBots ? Math.max(6, 30 - elapsedLobbySec) : Math.max(15, 120 - elapsedLobbySec);
+      initialStatus = refreshedLobby?.[0]?.status || 'waiting';
+
+      let currentPlayers = await fetchLobbyRowsForRoom(matchedRoomId);
+      if (!currentPlayers || currentPlayers.length === 0) {
+        currentPlayers = [{
+          user_id: currentUser.id,
+          username: uname,
+          is_bot: false,
+          status: initialStatus,
+          joined_at: new Date().toISOString()
+        }];
+      }
+
+      const lobbyModal = document.getElementById('lobbyModal');
+      const lobbyTitle = document.getElementById('lobbyModalTitle');
+      const countdownEl = document.getElementById('lobbyCountdown');
+      const statusTextEl = document.getElementById('lobbyStatusText');
+      const ruleNoteEl = document.getElementById('lobbyRuleNote');
+      const botsNowBtn = document.getElementById('startWithBotsNowBtn');
+
+      const realCount = currentPlayers.filter(p => !p.is_bot).length;
+      lobbyTitle.innerText = `🔎 ${cfg.name}`;
+      countdownEl.innerText = String(secondsLeft);
+
+      if (cfg.allowBots) {
+        statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
+        ruleNoteEl.innerHTML = `Real players join first • Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
+        botsNowBtn.style.display = 'block';
       } else {
-        document.getElementById('welcomeScreen').style.display = 'block';
+        statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
+        ruleNoteEl.innerHTML = `Entry: <b>${cfg.entryLabel}</b> • Winner takes <b>${cfg.winLabel}</b> (100% Real Players)`;
+        botsNowBtn.style.display = 'none';
       }
 
-      const { data: vault } = await sbClient.from('house_vault').select('pool_count').eq('id', 1).maybeSingle();
-      if (vault && typeof vault.pool_count === 'number') {
-        document.getElementById('poolCount').textContent = vault.pool_count;
+      renderLobbyPlayers(currentPlayers);
+      mountAdBanner('lobbyAdSlot');
+      lobbyModal.style.display = 'flex';
+
+      if (currentPlayers.length >= 4 || initialStatus === 'playing') {
+        roomLaunchTriggered = true;
+        await initOrJoinSharedRoom(matchedRoomId, currentPlayers);
+        return;
+      }
+
+      lobbyChannel = db
+        .channel(`lobby-${matchedRoomId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'match_lobby', filter: `room_id=eq.${matchedRoomId}` },
+          async () => {
+            await syncLobbySnapshot(matchedRoomId, cfg);
+          }
+        )
+        .subscribe();
+
+      lobbyPollInterval = setInterval(async () => {
+        await syncLobbySnapshot(matchedRoomId, cfg);
+      }, 1500);
+
+      lobbyCountdownInterval = setInterval(async () => {
+        if (roomLaunchTriggered || botFillInProgress) return;
+        secondsLeft -= 1;
+        if (secondsLeft > 0) {
+          countdownEl.innerText = String(secondsLeft);
+        } else {
+          countdownEl.innerText = "0";
+          if (cfg.allowBots) {
+            await fillBotsAndEnterRoom(false);
+          } else {
+            await cancelLobbyMatchmaking();
+            alert("⏳ Not enough real players joined in time. Your entry fee has been refunded!");
+          }
+        }
+      }, 1000);
+    }
+
+    // ==========================================
+    // SHARED REALTIME CLASSIC LUDO ENGINE
+    // ==========================================
+    const canvas = document.getElementById('ludoCanvas');
+    const ctx = canvas.getContext('2d');
+    const CELL = 30;
+
+    const COLORS = { red: '#e74c3c', green: '#27ae60', yellow: '#f1c40f', blue: '#2980b9' };
+
+    const MAIN_TRACK = [
+      [1,6],[2,6],[3,6],[4,6],[5,6],
+      [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+      [7,0],[8,0],
+      [8,1],[8,2],[8,3],[8,4],[8,5],
+      [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+      [14,7],[14,8],
+      [13,8],[12,8],[11,8],[10,8],[9,8],
+      [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+      [7,14],[6,14],
+      [6,13],[6,12],[6,11],[6,10],[6,9],
+      [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+      [0,7],[0,6]
+    ];
+
+    const SAFE_INDICES = [0, 8, 13, 21, 26, 34, 39, 47];
+
+    const HOME_PATHS = [
+      [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+      [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
+      [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]
+    ];
+
+    const BASE_YARDS = [
+      [[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]],
+      [[10.5,1.5],[12.5,1.5],[10.5,3.5],[12.5,3.5]],
+      [[10.5,10.5],[12.5,10.5],[10.5,12.5],[12.5,12.5]],
+      [[1.5,10.5],[3.5,10.5],[1.5,12.5],[3.5,12.5]]
+    ];
+
+    const START_OFFSETS = [0, 13, 26, 39];
+    const PLAYER_HEX = [COLORS.red, COLORS.green, COLORS.yellow, COLORS.blue];
+    const SEAT_ICONS = ["🔴 Red", "🟢 Green", "🟡 Yellow", "🔵 Blue"];
+
+    let seatsState = [];
+    let mySeatIndex = 0;
+    let tokens = [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]];
+    let currentTurn = 0;
+    let diceValue = 0;
+    let sixCount = 0;
+    let turnStartedAtMs = Date.now();
+    let waitingForTokenClick = false;
+    let movableTokenIndices = [];
+    let ludoRunning = false;
+
+    function buildSeatsFromLobby(lobbyPlayers) {
+      const fallbackBots = [
+        { user_id: null, username: "ShibaBot_01", is_bot: true, auto_bot: false },
+        { user_id: null, username: "DogeMiner_X", is_bot: true, auto_bot: false },
+        { user_id: null, username: "MoonPup_99", is_bot: true, auto_bot: false }
+      ];
+
+      const realPlayers = (lobbyPlayers || []).filter(p => !p.is_bot);
+      const botPlayers = (lobbyPlayers || []).filter(p => p.is_bot);
+
+      const result = [];
+      let botCursor = 0;
+      for (let i = 0; i < 4; i++) {
+        if (realPlayers[i]) {
+          result.push({
+            seat: i,
+            user_id: realPlayers[i].user_id,
+            original_user_id: realPlayers[i].user_id,
+            username: realPlayers[i].username,
+            is_bot: false,
+            auto_bot: false,
+            left_by_user: false
+          });
+        } else if (botPlayers[botCursor]) {
+          const bp = botPlayers[botCursor++];
+          result.push({
+            seat: i,
+            user_id: null,
+            original_user_id: null,
+            username: bp.username,
+            is_bot: true,
+            auto_bot: false,
+            left_by_user: false
+          });
+        } else {
+          const fb = fallbackBots[Math.min(botCursor++, fallbackBots.length - 1)];
+          result.push({
+            seat: i,
+            user_id: null,
+            original_user_id: null,
+            username: fb.username,
+            is_bot: true,
+            auto_bot: false,
+            left_by_user: false
+          });
+        }
+      }
+      return result;
+    }
+
+    function resolveMySeatIndex(seatsArr) {
+      if (!currentUser || !Array.isArray(seatsArr)) return 0;
+      const byId = seatsArr.findIndex(s => s && !s.left_by_user && s.user_id && s.user_id === currentUser.id);
+      if (byId >= 0) return byId;
+      const byOriginalId = seatsArr.findIndex(s => s && !s.left_by_user && s.auto_bot && s.original_user_id === currentUser.id);
+      if (byOriginalId >= 0) return byOriginalId;
+      return 0;
+    }
+
+    function refreshSeatLegends() {
+      for (let i = 0; i < 4; i++) {
+        const s = seatsState[i];
+        const legEl = document.getElementById(`leg${i}`);
+        if (legEl && s) {
+          const isMe = (!s.is_bot && i === mySeatIndex) || (s.auto_bot && s.original_user_id === currentUser?.id);
+          const botTag = s.is_bot ? (s.auto_bot ? " 🤖(Auto)" : " 🤖") : "";
+          const youTag = isMe ? " (YOU)" : "";
+          legEl.innerText = `${SEAT_ICONS[i]}: ${s.username}${youTag}${botTag}`;
+        }
       }
     }
 
-    initApp();
+    function reclaimSeatFromAutoBot(seatIdx) {
+      const s = seatsState[seatIdx];
+      if (!s) return false;
+      if (s.is_bot && s.auto_bot) {
+        s.is_bot = false;
+        s.auto_bot = false;
+        s.user_id = s.original_user_id || currentUser?.id || s.user_id;
+        refreshSeatLegends();
+        logLudo(`🙋 ${SEAT_ICONS[seatIdx]} (${s.username}) returned manually — Auto-Bot disabled!`);
+        return true;
+      }
+      return false;
+    }
+
+    function activateAutoBotForSeat(seatIdx) {
+      const s = seatsState[seatIdx];
+      if (!s || s.is_bot) return false;
+      s.original_user_id = s.user_id || currentUser?.id || null;
+      s.is_bot = true;
+      s.auto_bot = true;
+      refreshSeatLegends();
+      logLudo(`🤖 30s timer expired! Auto-Bot enabled for ${SEAT_ICONS[seatIdx]} (${s.username}).`);
+      return true;
+    }
+
+    function applyRemoteRoomRow(row) {
+      if (!row || !ludoRunning || isPushingState || isRollingLocally) return;
+
+      const wonSeatCheck = Array.isArray(row.tokens)
+        ? row.tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56))
+        : -1;
+
+      // Agar meri apni human turn chal rahi hai aur abhi move complete nahi hua, to purana/bot event meri dice & turn overwrite na kare
+      if (
+        wonSeatCheck < 0 &&
+        row.status !== 'finished' &&
+        currentTurn === mySeatIndex &&
+        row.current_turn !== mySeatIndex &&
+        waitingForTokenClick
+      ) {
+        return;
+      }
+
+      if (Array.isArray(row.seats) && row.seats.length === 4) {
+        seatsState = row.seats;
+        mySeatIndex = resolveMySeatIndex(seatsState);
+        refreshSeatLegends();
+      }
+      if (Array.isArray(row.tokens) && row.tokens.length === 4) {
+        tokens = row.tokens.map(arr => [...arr]);
+      }
+      if (!waitingForTokenClick || row.current_turn !== mySeatIndex) {
+        if (typeof row.current_turn === 'number') currentTurn = row.current_turn;
+        if (typeof row.dice_value === 'number') diceValue = row.dice_value;
+        if (typeof row.six_count === 'number') sixCount = row.six_count;
+        if (row.turn_started_at) {
+          const parsed = Date.parse(row.turn_started_at);
+          if (!Number.isNaN(parsed)) turnStartedAtMs = parsed;
+        }
+      }
+
+      const diceBox = document.getElementById('diceBox');
+      if (diceBox) {
+        diceBox.innerText = (diceValue >= 1 && diceValue <= 6) ? String(diceValue) : "🎲";
+      }
+
+      const wonSeat = tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56));
+      if (wonSeat >= 0 || row.status === 'finished') {
+        const finalWinner = wonSeat >= 0 ? wonSeat : currentTurn;
+        handleMatchWin(finalWinner);
+        return;
+      }
+
+      updateTurnUI();
+      drawBoard();
+    }
+
+    async function initOrJoinSharedRoom(roomId, lobbyPlayers) {
+      await clearLobbyTimersAndChannel();
+      botFillInProgress = false;
+      unmountAdBanner('lobbyAdSlot');
+      document.getElementById('lobbyModal').style.display = 'none';
+      const playBtn = document.getElementById('playLudoBtn');
+      if (playBtn) playBtn.disabled = false;
+
+      playerStats.matches += 1;
+      savePlayerStats();
+
+      const cfg = getActiveTierConfig();
+      const plannedReward = getActiveWinRewardDoge();
+      updateRewardHeaderText();
+
+      const desiredSeats = buildSeatsFromLobby(lobbyPlayers);
+      mySeatIndex = resolveMySeatIndex(desiredSeats);
+      if (mySeatIndex < 0) mySeatIndex = 0;
+
+      seatsState = desiredSeats;
+      tokens = [[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]];
+      currentTurn = 0;
+      diceValue = 0;
+      sixCount = 0;
+      turnStartedAtMs = Date.now();
+
+      ludoRunning = true;
+      winHandledForRoom = false;
+      botActionBusy = false;
+      isRollingLocally = false;
+      isPushingState = false;
+      waitingForTokenClick = false;
+      movableTokenIndices = [];
+      lastBannerText = "";
+      lastHintText = "";
+      lastTimerText = "";
+
+      refreshSeatLegends();
+
+      document.getElementById('ludoLog').innerHTML = `Connected (${cfg.name})! Win reward: <b>${plannedReward.toFixed(8)} DOGE</b>.`;
+      mountAdBanner('gameplayAdSlot');
+      document.getElementById('ludoModal').style.display = 'flex';
+
+      const { data: existingRoom } = await db
+        .from('match_rooms')
+        .select('*')
+        .eq('room_id', roomId)
+        .maybeSingle();
+
+      if (existingRoom) {
+        applyRemoteRoomRow(existingRoom);
+      } else {
+        await db.from('match_rooms').upsert({
+          room_id: roomId,
+          tier: cfg.id,
+          seats: seatsState,
+          tokens,
+          current_turn: 0,
+          dice_value: 0,
+          six_count: 0,
+          last_updated_by: currentUser?.id || null,
+          status: 'playing',
+          turn_started_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'room_id' });
+        updateTurnUI();
+        drawBoard();
+      }
+
+      roomChannel = db
+        .channel(`room-${roomId}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'match_rooms', filter: `room_id=eq.${roomId}` },
+          (payload) => {
+            if (payload?.new) applyRemoteRoomRow(payload.new);
+          }
+        )
+        .subscribe();
+
+      roomSyncPollInterval = setInterval(async () => {
+        if (!ludoRunning || !activeRoomId || isPushingState) return;
+        const { data: latestRow } = await db
+          .from('match_rooms')
+          .select('*')
+          .eq('room_id', activeRoomId)
+          .maybeSingle();
+        if (latestRow) applyRemoteRoomRow(latestRow);
+      }, 1500);
+
+      startSharedTurnClock();
+    }
+
+    function startSharedTurnClock() {
+      if (turnClockInterval) {
+        clearInterval(turnClockInterval);
+      }
+
+      turnClockInterval = setInterval(async () => {
+        if (!ludoRunning) return;
+
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - turnStartedAtMs) / 1000));
+        const remaining = Math.max(0, 30 - elapsedSec);
+        const timerText = `⏳ Turn Time Left: ${remaining}s`;
+        if (timerText !== lastTimerText) {
+          lastTimerText = timerText;
+          document.getElementById('timerBadge').innerText = timerText;
+        }
+
+        if (waitingForTokenClick || isRollingLocally || isPushingState || botActionBusy) return;
+
+        const activeSeat = seatsState[currentTurn];
+
+        if (activeSeat && activeSeat.is_bot && elapsedSec >= 1) {
+          botActionBusy = true;
+          await executeTurnForSeat(currentTurn);
+          return;
+        }
+
+        if (activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex && remaining <= 0) {
+          botActionBusy = true;
+          activateAutoBotForSeat(currentTurn);
+          await executeTurnForSeat(currentTurn);
+        }
+      }, 600);
+    }
+
+    async function pushRoomState(patch) {
+      isPushingState = true;
+
+      if (Array.isArray(patch.tokens)) {
+        tokens = patch.tokens.map(arr => [...arr]);
+      }
+      if (typeof patch.current_turn === 'number') currentTurn = patch.current_turn;
+      if (typeof patch.dice_value === 'number') diceValue = patch.dice_value;
+      if (typeof patch.six_count === 'number') sixCount = patch.six_count;
+      turnStartedAtMs = Date.now();
+
+      const diceBox = document.getElementById('diceBox');
+      if (diceBox) {
+        diceBox.innerText = (diceValue >= 1 && diceValue <= 6) ? String(diceValue) : "🎲";
+      }
+
+      if (activeRoomId) {
+        await db.from('match_rooms').upsert({
+          room_id: activeRoomId,
+          tier: selectedTier,
+          seats: seatsState,
+          tokens,
+          current_turn: currentTurn,
+          dice_value: diceValue,
+          six_count: sixCount,
+          last_updated_by: currentUser?.id || null,
+          status: patch.status || 'playing',
+          turn_started_at: new Date(turnStartedAtMs).toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'room_id' });
+      }
+
+      isPushingState = false;
+      botActionBusy = false;
+      updateTurnUI();
+      drawBoard();
+    }
+
+    async function leaveGameDuringMatch() {
+      const roomToLeave = activeRoomId;
+      hasPlayedAnyMatchBefore = true;
+      if (roomToLeave) {
+        abandonedRoomIds.add(roomToLeave);
+        try { await db.rpc('leave_ludo_room', { p_room_id: roomToLeave }); } catch (_) {}
+      }
+
+      stopFireworks();
+      document.getElementById('winResultModal').style.display = 'none';
+      await resetAllMatchAndLobbyState();
+      unmountAdBanner('gameplayAdSlot');
+      document.getElementById('ludoModal').style.display = 'none';
+      alert("🚪 You left the match.");
+    }
+
+    function logLudo(msg) {
+      const el = document.getElementById('ludoLog');
+      el.innerHTML += "<br>" + msg;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function updateTurnUI() {
+      const activeSeat = seatsState[currentTurn] || { username: "Player", is_bot: true, auto_bot: false };
+      const isMyHumanSeat = (currentTurn === mySeatIndex) && (!activeSeat.is_bot || activeSeat.auto_bot);
+
+      const banner = document.getElementById('turnBanner');
+      const nextColor = PLAYER_HEX[currentTurn] || COLORS.red;
+      if (banner.style.background !== nextColor && banner.style.backgroundColor !== nextColor) {
+        banner.style.background = nextColor;
+      }
+
+      let bannerText = "";
+      let hintText = "";
+
+      if (isMyHumanSeat && activeSeat.auto_bot) {
+        bannerText = `🤖 AUTO-BOT ACTIVE (${activeSeat.username} - ${SEAT_ICONS[currentTurn]})`;
+        hintText = "Auto-Bot playing for you. Click ROLL DICE or board anytime to take control!";
+      } else if (isMyHumanSeat) {
+        bannerText = `🔥 YOUR TURN (${activeSeat.username} - ${SEAT_ICONS[currentTurn]})`;
+        hintText = waitingForTokenClick
+          ? "Click any highlighted token on the board!"
+          : "Click ROLL DICE!";
+      } else if (activeSeat.is_bot) {
+        bannerText = `${SEAT_ICONS[currentTurn]} ${activeSeat.username} ${activeSeat.auto_bot ? "🤖(AUTO-BOT)" : "🤖(BOT)"}`;
+        hintText = `${activeSeat.username} is playing...`;
+      } else {
+        bannerText = `${SEAT_ICONS[currentTurn]} ${activeSeat.username}'S TURN`;
+        hintText = `Waiting for ${activeSeat.username}...`;
+      }
+
+      if (bannerText !== lastBannerText) {
+        lastBannerText = bannerText;
+        banner.innerText = bannerText;
+      }
+      if (hintText !== lastHintText) {
+        lastHintText = hintText;
+        document.getElementById('actionHint').innerText = hintText;
+      }
+
+      document.getElementById('rollDiceBtn').disabled = (!isMyHumanSeat || waitingForTokenClick || isRollingLocally || isPushingState || !ludoRunning);
+    }
+
+    function getTokenCoords(pIdx, tIdx) {
+      const step = tokens[pIdx][tIdx];
+      if (step === -1) return BASE_YARDS[pIdx][tIdx];
+      else if (step >= 0 && step <= 50) {
+        const globalIdx = (START_OFFSETS[pIdx] + step) % 52;
+        return MAIN_TRACK[globalIdx];
+      } else {
+        const homeIdx = Math.min(5, step - 51);
+        return HOME_PATHS[pIdx][homeIdx];
+      }
+    }
+
+    function getTokenDrawCenter(pIdx, tIdx) {
+      const [col, row] = getTokenCoords(pIdx, tIdx);
+      if (tokens[pIdx][tIdx] === -1) {
+        return { x: col * CELL, y: row * CELL };
+      }
+
+      const sameCellPeers = [];
+      for (let op = 0; op < 4; op++) {
+        for (let ot = 0; ot < 4; ot++) {
+          if (tokens[op][ot] === -1) continue;
+          const [oc, orow] = getTokenCoords(op, ot);
+          if (oc === col && orow === row) {
+            sameCellPeers.push({ op, ot });
+          }
+        }
+      }
+
+      const baseX = col * CELL + CELL / 2;
+      const baseY = row * CELL + CELL / 2;
+
+      if (sameCellPeers.length <= 1) {
+        return { x: baseX, y: baseY, stackCount: 1, isStackLeader: true };
+      }
+
+      const idxInStack = sameCellPeers.findIndex(item => item.op === pIdx && item.ot === tIdx);
+      const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+      const angle = angles[idxInStack % angles.length];
+      const radius = 6;
+      return {
+        x: baseX + Math.cos(angle) * radius,
+        y: baseY + Math.sin(angle) * radius,
+        stackCount: sameCellPeers.length,
+        isStackLeader: idxInStack === 0
+      };
+    }
+
+    function drawBase(startCol, startRow, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(startCol * CELL, startRow * CELL, 6 * CELL, 6 * CELL);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect((startCol + 1) * CELL, (startRow + 1) * CELL, 4 * CELL, 4 * CELL);
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(startCol * CELL, startRow * CELL, 6 * CELL, 6 * CELL);
+    }
+
+    function fillCell(col, row, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(col * CELL, row * CELL, CELL, CELL);
+    }
+
+    function drawTriangle(x1, y1, x2, y2, x3, y3, color) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x3, y3);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    function drawBoard() {
+      ctx.clearRect(0, 0, 450, 450);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 450, 450);
+
+      drawBase(0, 0, COLORS.red);
+      drawBase(9, 0, COLORS.green);
+      drawBase(9, 9, COLORS.yellow);
+      drawBase(0, 9, COLORS.blue);
+
+      fillCell(1, 6, COLORS.red);
+      for (let c = 1; c <= 5; c++) fillCell(c, 7, COLORS.red);
+      fillCell(8, 1, COLORS.green);
+      for (let r = 1; r <= 5; r++) fillCell(7, r, COLORS.green);
+      fillCell(13, 8, COLORS.yellow);
+      for (let c = 9; c <= 13; c++) fillCell(c, 7, COLORS.yellow);
+      fillCell(6, 13, COLORS.blue);
+      for (let r = 9; r <= 13; r++) fillCell(7, r, COLORS.blue);
+
+      ctx.strokeStyle = "#555";
+      ctx.lineWidth = 1;
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8) || (r >= 6 && r <= 8 && c >= 6 && c <= 8)) continue;
+          ctx.strokeRect(c * CELL, r * CELL, CELL, CELL);
+        }
+      }
+
+      SAFE_INDICES.forEach(idx => {
+        const [c, r] = MAIN_TRACK[idx];
+        ctx.fillStyle = "#444";
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", c * CELL + CELL/2, r * CELL + CELL/2 + 1);
+      });
+
+      const cx = 7.5 * CELL, cy = 7.5 * CELL;
+      drawTriangle(6*CELL, 6*CELL, 6*CELL, 9*CELL, cx, cy, COLORS.red);
+      drawTriangle(6*CELL, 6*CELL, 9*CELL, 6*CELL, cx, cy, COLORS.green);
+      drawTriangle(9*CELL, 6*CELL, 9*CELL, 9*CELL, cx, cy, COLORS.yellow);
+      drawTriangle(6*CELL, 9*CELL, 9*CELL, 9*CELL, cx, cy, COLORS.blue);
+
+      for (let p = 0; p < 4; p++) {
+        for (let t = 0; t < 4; t++) {
+          const { x: drawX, y: drawY, stackCount, isStackLeader } = getTokenDrawCenter(p, t);
+          const isMovableMine = waitingForTokenClick && p === mySeatIndex && movableTokenIndices.includes(t);
+          const radius = stackCount > 1 ? 8.5 : 10;
+
+          if (isMovableMine) {
+            ctx.beginPath();
+            ctx.arc(drawX, drawY, radius + 5, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#f1c40f";
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, radius, 0, Math.PI * 2);
+          ctx.fillStyle = PLAYER_HEX[p];
+          ctx.fill();
+          ctx.lineWidth = (p === mySeatIndex) ? 2.5 : 1.8;
+          ctx.strokeStyle = (p === mySeatIndex) ? "#fff" : "#111";
+          ctx.stroke();
+
+          if (stackCount > 1 && isStackLeader) {
+            const [col, row] = getTokenCoords(p, t);
+            const badgeX = col * CELL + CELL - 6;
+            const badgeY = row * CELL + 6;
+            ctx.beginPath();
+            ctx.arc(badgeX, badgeY, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#111";
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#f1c40f";
+            ctx.stroke();
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 8px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(stackCount), badgeX, badgeY + 0.5);
+          }
+        }
+      }
+    }
+
+    function canMoveToken(pIdx, tIdx, roll) {
+      const pos = tokens[pIdx][tIdx];
+      if (pos === -1) return roll === 6;
+      if (pos + roll > 56) return false;
+      return true;
+    }
+
+    function computeNextStateAfterMove(pIdx, tIdx, roll, currentSixCount) {
+      const nextTokens = tokens.map(arr => [...arr]);
+      const prevStep = nextTokens[pIdx][tIdx];
+
+      if (prevStep === -1 && roll === 6) {
+        nextTokens[pIdx][tIdx] = 0;
+      } else {
+        nextTokens[pIdx][tIdx] = prevStep + roll;
+      }
+
+      const newStep = nextTokens[pIdx][tIdx];
+      const reachedHome = (prevStep < 56 && newStep === 56);
+
+      let capturedAny = false;
+      let landedSafeStar = false;
+      if (newStep >= 0 && newStep <= 50) {
+        const myGlobal = (START_OFFSETS[pIdx] + newStep) % 52;
+        if (SAFE_INDICES.includes(myGlobal)) {
+          landedSafeStar = true;
+        } else {
+          for (let op = 0; op < 4; op++) {
+            if (op === pIdx) continue;
+            for (let ot = 0; ot < 4; ot++) {
+              if (nextTokens[op][ot] >= 0 && nextTokens[op][ot] <= 50) {
+                const opGlobal = (START_OFFSETS[op] + nextTokens[op][ot]) % 52;
+                if (opGlobal === myGlobal) {
+                  nextTokens[op][ot] = -1;
+                  capturedAny = true;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const won = nextTokens[pIdx].every(s => s === 56);
+      const earnedBonusTurn = (roll === 6 && currentSixCount < 3) || capturedAny || reachedHome;
+      const keepsTurn = earnedBonusTurn && !won;
+      const nextTurn = won ? pIdx : (keepsTurn ? pIdx : (pIdx + 1) % 4);
+      const nextSixCount = (roll === 6 && currentSixCount < 3 && !won) ? currentSixCount : 0;
+
+      return {
+        dbPatch: {
+          tokens: nextTokens,
+          current_turn: nextTurn,
+          dice_value: roll,
+          six_count: nextSixCount,
+          status: won ? 'finished' : 'playing',
+          turn_started_at: new Date().toISOString()
+        },
+        meta: {
+          won,
+          movedFrom: prevStep,
+          movedTo: newStep,
+          capturedAny,
+          reachedHome,
+          landedSafeStar,
+          earnedBonusTurn
+        }
+      };
+    }
+
+    function rollDiceAnimation(callback) {
+      sfxDice();
+      const diceBox = document.getElementById('diceBox');
+      diceBox.classList.add('dice-shake');
+      let ticks = 0;
+      const spin = setInterval(() => {
+        diceBox.innerText = Math.floor(Math.random() * 6) + 1;
+        ticks++;
+        if (ticks >= 4) {
+          clearInterval(spin);
+          diceBox.classList.remove('dice-shake');
+          const finalVal = Math.floor(Math.random() * 6) + 1;
+          diceBox.innerText = finalVal;
+          callback(finalVal);
+        }
+      }, 45);
+    }
+
+    async function handleHumanRoll() {
+      if (!ludoRunning || isRollingLocally || isPushingState) return;
+      const mySeat = seatsState[mySeatIndex];
+      if (!mySeat) return;
+
+      if (mySeat.is_bot && mySeat.auto_bot) {
+        reclaimSeatFromAutoBot(mySeatIndex);
+        botActionBusy = false;
+        updateTurnUI();
+      }
+
+      if (currentTurn !== mySeatIndex || waitingForTokenClick) return;
+
+      isRollingLocally = true;
+      turnStartedAtMs = Date.now();
+      updateTurnUI();
+
+      rollDiceAnimation(async (val) => {
+        const lockedRoll = Number(val);
+        diceValue = lockedRoll;
+        const diceBox = document.getElementById('diceBox');
+        if (diceBox) diceBox.innerText = String(lockedRoll);
+
+        const nextSixStreak = (lockedRoll === 6) ? (sixCount + 1) : 0;
+
+        if (nextSixStreak >= 3) {
+          isRollingLocally = false;
+          sixCount = 0;
+          const passTurn = (mySeatIndex + 1) % 4;
+          logLudo(`${SEAT_ICONS[mySeatIndex]} rolled 3 sixes in a row! Auto-passing to ${SEAT_ICONS[passTurn]}.`);
+          await pushRoomState({
+            tokens,
+            current_turn: passTurn,
+            dice_value: lockedRoll,
+            six_count: 0,
+            status: 'playing',
+            turn_started_at: new Date().toISOString()
+          });
+          return;
+        }
+
+        const movable = [0, 1, 2, 3].filter(t => canMoveToken(mySeatIndex, t, lockedRoll));
+        isRollingLocally = false;
+
+        if (movable.length === 0) {
+          sixCount = 0;
+          const passTurn = (mySeatIndex + 1) % 4;
+          logLudo(`${SEAT_ICONS[mySeatIndex]} rolled ${lockedRoll} (no valid move -> auto-pass to ${SEAT_ICONS[passTurn]}).`);
+          await pushRoomState({
+            tokens,
+            current_turn: passTurn,
+            dice_value: lockedRoll,
+            six_count: 0,
+            status: 'playing',
+            turn_started_at: new Date().toISOString()
+          });
+        } else {
+          sixCount = nextSixStreak;
+          waitingForTokenClick = true;
+          movableTokenIndices = movable;
+          logLudo(`${SEAT_ICONS[mySeatIndex]} rolled ${lockedRoll}! Click a highlighted token.`);
+          updateTurnUI();
+          drawBoard();
+        }
+      });
+    }
+
+    async function creditWinnerBalance(roomId, rewardAmt) {
+      if (!currentUser || !roomId) return null;
+
+      const { data, error } = await db.rpc('claim_ludo_win', {
+        p_room_id: roomId,
+        p_reward: rewardAmt
+      });
+
+      if (error || !data?.success) {
+        console.error("Win RPC error:", error?.message || data?.message);
+      }
+
+      await loadPlayerWallet();
+      return data;
+    }
+
+    async function handleMatchWin(winnerSeatIdx) {
+      if (winHandledForRoom) return;
+      winHandledForRoom = true;
+      ludoRunning = false;
+      clearInterval(turnClockInterval);
+      clearInterval(roomSyncPollInterval);
+
+      const finishedRoomId = activeRoomId;
+      const winnerSeat = seatsState[winnerSeatIdx];
+      const winnerName = winnerSeat?.username || SEAT_ICONS[winnerSeatIdx];
+      const rewardToCredit = getActiveWinRewardDoge();
+
+      if (winnerSeatIdx === mySeatIndex) {
+        sfxWin();
+        playerStats.wins += 1;
+        playerStats.streak += 1;
+        savePlayerStats();
+
+        const winRes = await creditWinnerBalance(finishedRoomId, rewardToCredit);
+        const creditedAmt = winRes?.reward ? Number(winRes.reward) : rewardToCredit;
+        const latestBal = winRes?.new_balance !== undefined ? Number(winRes.new_balance) : Number(playerData.playable_balance);
+        openWinDepositModal(true, creditedAmt, winnerName, latestBal);
+      } else {
+        playerStats.streak = 0;
+        savePlayerStats();
+        openWinDepositModal(false, 0, winnerName, Number(playerData.playable_balance));
+      }
+    }
+
+    canvas.addEventListener('click', async (e) => {
+      if (!ludoRunning || isPushingState) return;
+      const mySeat = seatsState[mySeatIndex];
+
+      if (mySeat && mySeat.is_bot && mySeat.auto_bot) {
+        reclaimSeatFromAutoBot(mySeatIndex);
+        botActionBusy = false;
+        updateTurnUI();
+      }
+
+      const activeSeat = seatsState[currentTurn];
+      const isMyTurn = activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex;
+      if (!waitingForTokenClick || !isMyTurn) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      let chosenToken = -1;
+      let bestDist = 48;
+
+      for (const t of movableTokenIndices) {
+        const { x: cx, y: cy } = getTokenDrawCenter(mySeatIndex, t);
+        const dist = Math.hypot(clickX - cx, clickY - cy);
+        if (dist <= bestDist) {
+          bestDist = dist;
+          chosenToken = t;
+        }
+      }
+
+      if (chosenToken < 0) return;
+
+      const rollToUse = diceValue;
+      const sixStreakToUse = sixCount;
+      waitingForTokenClick = false;
+      movableTokenIndices = [];
+
+      const { dbPatch, meta } = computeNextStateAfterMove(mySeatIndex, chosenToken, rollToUse, sixStreakToUse);
+
+      if (meta.capturedAny) {
+        sfxCapture();
+      } else {
+        sfxMove(meta.earnedBonusTurn);
+      }
+
+      if (meta.movedFrom === -1 && meta.movedTo === 0) {
+        logLudo(`${SEAT_ICONS[mySeatIndex]} brought Token #${chosenToken + 1} out of yard!`);
+      } else {
+        logLudo(`${SEAT_ICONS[mySeatIndex]} moved Token #${chosenToken + 1} (${rollToUse} steps).`);
+      }
+      if (meta.landedSafeStar) {
+        logLudo(`⭐ ${SEAT_ICONS[mySeatIndex]} Token #${chosenToken + 1} is safe on a Star!`);
+      }
+      if (meta.capturedAny) {
+        logLudo(`⚔️ ${SEAT_ICONS[mySeatIndex]} captured an opponent token -> Bonus Roll!`);
+      }
+      if (meta.reachedHome && !meta.won) {
+        logLudo(`🏠 ${SEAT_ICONS[mySeatIndex]} Token #${chosenToken + 1} reached Home -> Bonus Roll!`);
+      }
+
+      await pushRoomState(dbPatch);
+
+      if (meta.won) {
+        await handleMatchWin(mySeatIndex);
+      }
+    });
+
+    async function executeTurnForSeat(pIdx) {
+      if (!ludoRunning) {
+        botActionBusy = false;
+        return;
+      }
+
+      sfxDice();
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const nextSixStreak = (roll === 6) ? (sixCount + 1) : 0;
+      const movable = (nextSixStreak >= 3) ? [] : [0, 1, 2, 3].filter(t => canMoveToken(pIdx, t, roll));
+      const seatObj = seatsState[pIdx];
+      const actorName = seatObj?.username || "Bot";
+      const botLabel = seatObj?.auto_bot ? `${actorName} (Auto-Bot)` : actorName;
+      const passTurn = (pIdx + 1) % 4;
+
+      if (nextSixStreak >= 3) {
+        logLudo(`${SEAT_ICONS[pIdx]} (${botLabel}) rolled ${roll} (3 sixes -> auto-pass).`);
+        await pushRoomState({
+          tokens,
+          current_turn: passTurn,
+          dice_value: roll,
+          six_count: 0,
+          status: 'playing',
+          turn_started_at: new Date().toISOString()
+        });
+        return;
+      }
+
+      if (movable.length > 0) {
+        const chosen = movable[Math.floor(Math.random() * movable.length)];
+        const { dbPatch, meta } = computeNextStateAfterMove(pIdx, chosen, roll, nextSixStreak);
+        if (meta.capturedAny) {
+          sfxCapture();
+        } else {
+          sfxMove(meta.earnedBonusTurn);
+        }
+        if (meta.movedFrom === -1 && meta.movedTo === 0) {
+          logLudo(`${SEAT_ICONS[pIdx]} (${botLabel}) rolled 6 & brought Token #${chosen + 1} out!`);
+        } else {
+          logLudo(`${SEAT_ICONS[pIdx]} (${botLabel}) rolled ${roll} & moved Token #${chosen + 1}.`);
+        }
+        if (meta.landedSafeStar) {
+          logLudo(`⭐ ${SEAT_ICONS[pIdx]} (${botLabel}) landed on a safe Star!`);
+        }
+        if (meta.capturedAny) {
+          logLudo(`⚔️ ${SEAT_ICONS[pIdx]} (${botLabel}) captured a token -> Bonus Roll!`);
+        }
+        if (meta.reachedHome && !meta.won) {
+          logLudo(`🏠 ${SEAT_ICONS[pIdx]} (${botLabel}) brought Token #${chosen + 1} Home -> Bonus Roll!`);
+        }
+        await pushRoomState(dbPatch);
+        if (meta.won) {
+          await handleMatchWin(pIdx);
+        }
+      } else {
+        logLudo(`${SEAT_ICONS[pIdx]} (${botLabel}) rolled ${roll} (no valid move -> auto-pass).`);
+        await pushRoomState({
+          tokens,
+          current_turn: passTurn,
+          dice_value: roll,
+          six_count: 0,
+          status: 'playing',
+          turn_started_at: new Date().toISOString()
+        });
+      }
+    }
   </script>
 </body>
 </html>
