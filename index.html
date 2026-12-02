@@ -2620,9 +2620,10 @@
       let secondsLeft = cfg.allowBots ? 30 : 120;
       let initialStatus = 'waiting';
 
-      // 1) Shared Deterministic Tier Bucket Room ID (taki agar RLS ya RPC alag room de tab bhi dono real players 100% ek hi room_id me aayein!)
-      const bucketWindowMs = cfg.allowBots ? 45000 : 120000;
+      // 1) Shared Deterministic Tier Bucket Room ID (exact 30s/120s window so both players get identical room_id and synchronized countdown)
+      const bucketWindowMs = cfg.allowBots ? 30000 : 120000;
       const bucketIndex = Math.floor(Date.now() / bucketWindowMs);
+      const bucketStartMs = bucketIndex * bucketWindowMs;
       const bucketHex = bucketIndex.toString(16).padStart(12, '0').slice(-12);
       const sharedBucketRoomId = `00000000-0000-4000-800${cfg.id}-${bucketHex}`;
 
@@ -2648,8 +2649,9 @@
         .eq('status', 'waiting')
         .order('joined_at', { ascending: true });
 
+      let joinedTimestampIso = new Date().toISOString();
       if (Array.isArray(openWaitingRows) && openWaitingRows.length > 0) {
-        const recentCutOff = Date.now() - (cfg.allowBots ? 32000 : 120000);
+        const recentCutOff = Date.now() - (cfg.allowBots ? 30000 : 120000);
         const validPrevRows = openWaitingRows.filter(r =>
           r.room_id === prevBucketRoomId &&
           !r.is_bot &&
@@ -2665,9 +2667,16 @@
 
         if (validPrevRows.length > 0 && validPrevRows.length < 4) {
           targetRoomId = prevBucketRoomId;
-        } else if (validCurrRows.length < 4) {
+          joinedTimestampIso = validPrevRows[0].joined_at || joinedTimestampIso;
+        } else if (validCurrRows.length > 0 && validCurrRows.length < 4) {
           targetRoomId = sharedBucketRoomId;
+          joinedTimestampIso = validCurrRows[0].joined_at || joinedTimestampIso;
+        } else {
+          targetRoomId = sharedBucketRoomId;
+          joinedTimestampIso = new Date(bucketStartMs).toISOString();
         }
+      } else {
+        joinedTimestampIso = new Date(bucketStartMs).toISOString();
       }
 
       matchedRoomId = targetRoomId;
@@ -2682,7 +2691,7 @@
           username: uname,
           is_bot: false,
           status: 'waiting',
-          joined_at: new Date().toISOString()
+          joined_at: joinedTimestampIso
         });
         if (insErr) {
           console.error("match_lobby insert error:", insErr.message);
@@ -2690,9 +2699,12 @@
       }
 
       const refreshedLobby = await fetchLobbyRowsForRoom(matchedRoomId);
-      const oldestJoinedMs = refreshedLobby?.[0]?.joined_at ? Date.parse(refreshedLobby[0].joined_at) : Date.now();
-      const elapsedLobbySec = Math.max(0, Math.floor((Date.now() - oldestJoinedMs) / 1000));
-      secondsLeft = cfg.allowBots ? Math.max(6, 30 - elapsedLobbySec) : Math.max(15, 120 - elapsedLobbySec);
+      const anchorJoinedMs = refreshedLobby?.[0]?.joined_at
+        ? Math.min(Date.parse(refreshedLobby[0].joined_at), Date.now())
+        : bucketStartMs;
+      const totalWindowSec = cfg.allowBots ? 30 : 120;
+      const elapsedLobbySec = Math.max(0, Math.floor((Date.now() - anchorJoinedMs) / 1000));
+      secondsLeft = Math.max(1, totalWindowSec - Math.min(totalWindowSec - 1, elapsedLobbySec));
       initialStatus = refreshedLobby?.[0]?.status || 'waiting';
 
       let currentPlayers = await fetchLobbyRowsForRoom(matchedRoomId);
@@ -2876,10 +2888,13 @@
 
     function resolveMySeatIndex(seatsArr) {
       if (!currentUser || !Array.isArray(seatsArr)) return 0;
-      const byId = seatsArr.findIndex(s => s && !s.left_by_user && s.user_id && s.user_id === currentUser.id);
+      const byId = seatsArr.findIndex(s => s && !s.left_by_user && s.user_id && String(s.user_id) === String(currentUser.id));
       if (byId >= 0) return byId;
-      const byOriginalId = seatsArr.findIndex(s => s && !s.left_by_user && s.auto_bot && s.original_user_id === currentUser.id);
+      const byOriginalId = seatsArr.findIndex(s => s && !s.left_by_user && s.auto_bot && s.original_user_id && String(s.original_user_id) === String(currentUser.id));
       if (byOriginalId >= 0) return byOriginalId;
+      const myUname = getDisplayUsername(currentUser, playerData).toLowerCase();
+      const byUsername = seatsArr.findIndex(s => s && !s.left_by_user && !s.is_bot && String(s.username || '').toLowerCase() === myUname);
+      if (byUsername >= 0) return byUsername;
       return 0;
     }
 
@@ -3023,6 +3038,43 @@
         .maybeSingle();
 
       if (existingRoom) {
+        let mergedSeats = Array.isArray(existingRoom.seats) && existingRoom.seats.length === 4
+          ? existingRoom.seats.map(s => ({ ...s }))
+          : buildSeatsFromLobby(lobbyPlayers);
+
+        const alreadySeatedIdx = mergedSeats.findIndex(s =>
+          s && !s.left_by_user && (
+            (currentUser?.id && String(s.user_id) === String(currentUser.id)) ||
+            (currentUser?.id && s.auto_bot && String(s.original_user_id) === String(currentUser.id))
+          )
+        );
+
+        if (alreadySeatedIdx < 0 && currentUser?.id) {
+          const openBotSeatIdx = mergedSeats.findIndex(s => s && s.is_bot && !s.auto_bot && !s.user_id);
+          if (openBotSeatIdx >= 0) {
+            mergedSeats[openBotSeatIdx] = {
+              seat: openBotSeatIdx,
+              user_id: currentUser.id,
+              original_user_id: currentUser.id,
+              username: uname,
+              is_bot: false,
+              auto_bot: false,
+              left_by_user: false
+            };
+            existingRoom.seats = mergedSeats;
+            await db
+              .from('match_rooms')
+              .update({
+                seats: mergedSeats,
+                updated_at: new Date().toISOString()
+              })
+              .eq('room_id', roomId);
+          }
+        }
+
+        seatsState = mergedSeats;
+        mySeatIndex = resolveMySeatIndex(seatsState);
+        refreshSeatLegends();
         applyRemoteRoomRow(existingRoom);
       } else {
         await db.from('match_rooms').upsert({
