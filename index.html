@@ -2671,13 +2671,16 @@
 
       const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
       const alreadyInRoom = existingCheck.some(r => String(r.user_id) === String(currentUser.id));
+      const willHaveTwoOrMoreReal = existingCheck.filter(r => !r.is_bot && String(r.user_id) !== String(currentUser.id)).length >= 1;
+      const joinStatus = willHaveTwoOrMoreReal ? 'playing' : 'waiting';
+
       if (!alreadyInRoom) {
         const { error: insErr } = await db.from('match_lobby').insert({
           room_id: matchedRoomId,
           user_id: currentUser.id,
           username: uname,
           is_bot: false,
-          status: 'waiting',
+          status: joinStatus,
           joined_at: new Date().toISOString()
         });
         if (insErr) {
@@ -2691,12 +2694,11 @@
           user_id: currentUser.id,
           username: uname,
           is_bot: false,
-          status: initialStatus,
+          status: joinStatus,
           joined_at: new Date().toISOString()
         }];
       }
 
-      // If another real player is already in this room, mark room 'playing' and open shared board immediately for both!
       const realPlayersInRoom = currentPlayers.filter(p => !p.is_bot);
       if (realPlayersInRoom.length >= 2) {
         initialStatus = 'playing';
@@ -2704,6 +2706,7 @@
           .from('match_lobby')
           .update({ status: 'playing' })
           .eq('room_id', matchedRoomId);
+        currentPlayers = currentPlayers.map(p => ({ ...p, status: 'playing' }));
       }
 
       const lobbyModal = document.getElementById('lobbyModal');
@@ -2750,7 +2753,7 @@
 
       lobbyPollInterval = setInterval(async () => {
         await syncLobbySnapshot(matchedRoomId, cfg);
-      }, 1500);
+      }, 800);
 
       lobbyCountdownInterval = setInterval(async () => {
         if (roomLaunchTriggered || botFillInProgress) return;
@@ -3108,7 +3111,7 @@
           .eq('room_id', activeRoomId)
           .maybeSingle();
         if (latestRow) applyRemoteRoomRow(latestRow);
-      }, 1500);
+      }, 800);
 
       startSharedTurnClock();
     }
