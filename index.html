@@ -2135,13 +2135,13 @@ Message: ${body || '(No message typed)'}`;
 
     async function loadPlayerWallet() {
       if (!currentUser) return;
-      const { data } = await db.from('players').select('*').eq('id', currentUser.id).single();
+      const { data } = await db.from('players').select('*').eq('id', currentUser.id).maybeSingle();
       const uname = getDisplayUsername(currentUser, data);
       document.getElementById('userEmail').innerText = `@${uname}`;
       if (data) {
         playerData = { ...data, username: uname };
-        document.getElementById('balance').innerText = Number(data.playable_balance).toFixed(8);
-        document.getElementById('debt').innerText = Number(data.loan_debt).toFixed(4);
+        document.getElementById('balance').innerText = Number(data.playable_balance || 0).toFixed(8);
+        document.getElementById('debt').innerText = Number(data.loan_debt || 0).toFixed(4);
 
         const withdrawBtn = document.getElementById('withdrawOpenBtn');
         if (withdrawBtn) {
@@ -2153,11 +2153,15 @@ Message: ${body || '(No message typed)'}`;
             withdrawBtn.title = 'Withdraw to FaucetPay';
           }
         }
+      } else {
+        playerData = { playable_balance: 0, loan_debt: 0, faucetpay_email: '', username: uname };
+        document.getElementById('balance').innerText = Number(0).toFixed(8);
+        document.getElementById('debt').innerText = Number(0).toFixed(4);
       }
     }
 
     async function fetchWellPool() {
-      const { data } = await db.from('house_vault').select('pool_count').eq('id', 1).single();
+      const { data } = await db.from('house_vault').select('pool_count').eq('id', 1).maybeSingle();
       if (data && data.pool_count !== undefined) {
         poolCount = data.pool_count;
       } else {
@@ -2182,8 +2186,7 @@ Message: ${body || '(No message typed)'}`;
       await loadPlayerWallet();
 
       if (data.hit_target) {
-        alert("🎉 DOGE Well Target Reached (10/10)!
-You won 10.00 DOGE!");
+        alert("🎉 DOGE Well Target Reached (10/10)!\nYou won 10.00 DOGE!");
       } else {
         alert("✅ Successfully added 1 DOGE to Well Queue! Pool: " + poolCount + "/10");
       }
@@ -2483,7 +2486,7 @@ You won 10.00 DOGE!");
         .from('players')
         .select('playable_balance, loan_debt')
         .eq('id', currentUser.id)
-        .single();
+        .maybeSingle();
 
       if (fetchErr || !freshPlayer) {
         return alert("Error loading wallet: " + (fetchErr?.message || "Player record not found"));
@@ -2570,8 +2573,7 @@ You won 10.00 DOGE!");
 
       const activeDebt = Number(playerData?.loan_debt || 0);
       if (activeDebt > 0) {
-        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!
-You cannot open the withdrawal page until your full loan is settled. Please repay your loan first.`);
+        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!\nYou cannot open the withdrawal page until your full loan is settled. Please repay your loan first.`);
       }
 
       if (playerData?.faucetpay_email) {
@@ -2610,8 +2612,7 @@ You cannot open the withdrawal page until your full loan is settled. Please repa
       const activeDebt = Number(playerData?.loan_debt || 0);
       if (activeDebt > 0) {
         closeWithdrawModal();
-        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!
-Please repay and settle your full loan before withdrawing.`);
+        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!\nPlease repay and settle your full loan before withdrawing.`);
       }
 
       const bal = Number(playerData.playable_balance);
@@ -2797,7 +2798,7 @@ Please repay and settle your full loan before withdrawing.`);
           .from('players')
           .select('playable_balance')
           .eq('id', currentUser.id)
-          .single();
+          .maybeSingle();
 
         if (curPlayer) {
           const refundedBal = Number((Number(curPlayer.playable_balance) + feeToRefund).toFixed(8));
