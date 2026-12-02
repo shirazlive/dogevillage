@@ -2525,7 +2525,7 @@
           : `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
       }
 
-      const shouldStartNow = rows.filter(r => !r.is_bot).length >= 2 || rows.length >= 4 || rows.some(r => r.status === 'playing');
+      const shouldStartNow = rows.length >= 4 || rows.some(r => r.status === 'playing' && r.is_bot);
       if (shouldStartNow && !roomLaunchTriggered) {
         roomLaunchTriggered = true;
         await initOrJoinSharedRoom(roomId, rows);
@@ -2672,7 +2672,7 @@
       const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
       const alreadyInRoom = existingCheck.some(r => String(r.user_id) === String(currentUser.id));
       const willHaveTwoOrMoreReal = existingCheck.filter(r => !r.is_bot && String(r.user_id) !== String(currentUser.id)).length >= 1;
-      const joinStatus = willHaveTwoOrMoreReal ? 'playing' : 'waiting';
+      const joinStatus = 'waiting';
 
       if (!alreadyInRoom) {
         const { error: insErr } = await db.from('match_lobby').insert({
@@ -2700,7 +2700,7 @@
       }
 
       const realPlayersInRoom = currentPlayers.filter(p => !p.is_bot);
-      if (realPlayersInRoom.length >= 2) {
+      if (realPlayersInRoom.length >= 2 && currentPlayers.length >= 4) {
         initialStatus = 'playing';
         await db
           .from('match_lobby')
