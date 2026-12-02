@@ -993,7 +993,7 @@
         <button class="btn btn-well" onclick="joinWellPool()">🏊 Doge Well (1)</button>
         <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE</button>
         <button class="btn btn-repay" onclick="repayLoanManual()">💳 Repay Loan</button>
-        <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw (10k Sat)</button>
+        <button class="btn btn-withdraw" id="withdrawOpenBtn" onclick="openWithdrawModal()">💸 Withdraw (10k Sat)</button>
         <button class="btn btn-logout btn-span-2" onclick="logoutUser()">🚪 Logout</button>
       </div>
 
@@ -1329,13 +1329,9 @@
     const SPONSOR_AD_SECONDS = 15;
     const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
 
-    // Apna FaucetPay Referral URL aur Banner Image URL yahan set karein
     const FAUCETPAY_REFERRAL_URL = 'https://faucetpay.io/?r=YOUR_REFERRAL_CODE';
     const FAUCETPAY_BANNER_IMAGE_URL = '';
 
-    // A-Ads Banner Config:
-    // 1. Agar aapke paas A-Ads ka embed code (<iframe> ya <script> / HTML) hai to AADS_BANNER_HTML mein paste karein
-    // 2. Ya A-Ads banner image + link (AADS_BANNER_IMAGE_URL / AADS_BANNER_LINK_URL) set karein
     const AADS_BANNER_HTML = `<!-- BEGIN AADS AD UNIT 2463978 -->
 <div class="aads-unit-wrap" style="width: 100%; margin: auto; position: relative; z-index: 99998;">
   <iframe data-aa='2463978' src='//acceptable.a-ads.com/2463978/?size=Adaptive'
@@ -1345,7 +1341,6 @@
     const AADS_BANNER_IMAGE_URL = '';
     const AADS_BANNER_LINK_URL = '';
 
-    // Optional: Additional custom banner ads list
     const CUSTOM_BANNER_ADS = [];
 
     function getSponsorDirectLinkUrl() {
@@ -1358,9 +1353,6 @@
       return raw;
     }
 
-    // ==========================================
-    // INFO HUB
-    // ==========================================
     function switchInfoTab(tabKey) {
       const panels = {
         support: 'infoPanelSupport',
@@ -1410,7 +1402,10 @@
       }
 
       const userTag = currentUser ? `User: ${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'User: Guest';
-      const fullBody = `${body}\n\n---\n${userTag}`;
+      const fullBody = `${body}
+
+---
+${userTag}`;
       const mailtoLink = `mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(fullBody)}`;
 
       try {
@@ -1427,7 +1422,10 @@
       const subj = (document.getElementById('contactSubjectInput')?.value || 'Doge Village Support').trim();
       const body = (document.getElementById('contactMessageInput')?.value || '').trim();
       const userTag = currentUser ? `${getDisplayUsername(currentUser, playerData)} (${currentUser.id})` : 'Guest';
-      const summary = `Support Email: ${SUPPORT_EMAIL}\nAccount: ${userTag}\nSubject: ${subj}\nMessage: ${body || '(No message typed)'}`;
+      const summary = `Support Email: ${SUPPORT_EMAIL}
+Account: ${userTag}
+Subject: ${subj}
+Message: ${body || '(No message typed)'}`;
       const fb = document.getElementById('contactFeedback');
 
       try {
@@ -1492,9 +1490,6 @@
 
     let selectedTier = 1;
 
-    // ==========================================
-    // FIREWORKS ANIMATION ENGINE
-    // ==========================================
     const fwCanvas = document.getElementById('fireworksCanvas');
     const fwCtx = fwCanvas.getContext('2d');
     let fwParticles = [];
@@ -1740,7 +1735,6 @@
         wrap.style.alignItems = 'center';
         wrap.innerHTML = AADS_BANNER_HTML.trim().replace(/id=["']frame["']/i, '');
 
-        // Ensure <script> tags inside injected HTML execute properly if present
         const scripts = Array.from(wrap.querySelectorAll('script'));
         for (const oldScript of scripts) {
           const newScript = document.createElement('script');
@@ -1851,9 +1845,6 @@
       if (slot) slot.innerHTML = '';
     }
 
-    // ==========================================
-    // SOUND EFFECTS ENGINE
-    // ==========================================
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -1920,9 +1911,6 @@
       if (soundEnabled) playTone(600, 0.08, 'sine', 0.07, 0);
     }
 
-    // ==========================================
-    // PLAYER STATS & STREAK STORAGE
-    // ==========================================
     let playerStats = { matches: 0, wins: 0, streak: 0 };
 
     function loadPlayerStats() {
@@ -2154,6 +2142,17 @@
         playerData = { ...data, username: uname };
         document.getElementById('balance').innerText = Number(data.playable_balance).toFixed(8);
         document.getElementById('debt').innerText = Number(data.loan_debt).toFixed(4);
+
+        const withdrawBtn = document.getElementById('withdrawOpenBtn');
+        if (withdrawBtn) {
+          if (Number(data.loan_debt || 0) > 0) {
+            withdrawBtn.innerText = '🔒 Settle Loan First';
+            withdrawBtn.title = 'Repay full loan debt before withdrawing';
+          } else {
+            withdrawBtn.innerText = '💸 Withdraw (10k Sat)';
+            withdrawBtn.title = 'Withdraw to FaucetPay';
+          }
+        }
       }
     }
 
@@ -2183,15 +2182,13 @@
       await loadPlayerWallet();
 
       if (data.hit_target) {
-        alert("🎉 DOGE Well Target Reached (10/10)!\nYou won 10.00 DOGE!");
+        alert("🎉 DOGE Well Target Reached (10/10)!
+You won 10.00 DOGE!");
       } else {
         alert("✅ Successfully added 1 DOGE to Well Queue! Pool: " + poolCount + "/10");
       }
     }
 
-    // ==========================================
-    // FAUCET
-    // ==========================================
     function clearFaucetTimer() {
       if (faucetTimerInterval) {
         clearInterval(faucetTimerInterval);
@@ -2482,7 +2479,6 @@
     async function repayLoanManual() {
       if (!currentUser) return openAuthFromWelcome();
 
-      // Fetch latest balance & debt directly from Supabase before repaying
       const { data: freshPlayer, error: fetchErr } = await db
         .from('players')
         .select('playable_balance, loan_debt')
@@ -2504,7 +2500,6 @@
         return alert(`⚠️ Insufficient balance! You need at least ${repayAmount.toFixed(4)} DOGE playable balance to repay this loan portion.`);
       }
 
-      // 1. Try secure RPC function first (bypasses client-side RLS block cleanly)
       const { data: rpcData, error: rpcErr } = await db.rpc('repay_doge_loan');
       if (!rpcErr && rpcData) {
         if (rpcData.success === false) {
@@ -2515,7 +2510,6 @@
         return;
       }
 
-      // 2. Fallback to direct table update if RLS policy allows it
       const nextBalance = Number((balance - repayAmount).toFixed(8));
       const nextDebt = Number((debt - repayAmount).toFixed(8));
 
@@ -2572,10 +2566,17 @@
 
     async function openWithdrawModal() {
       if (!currentUser) return openAuthFromWelcome();
+      await loadPlayerWallet();
+
+      const activeDebt = Number(playerData?.loan_debt || 0);
+      if (activeDebt > 0) {
+        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!
+You cannot open the withdrawal page until your full loan is settled. Please repay your loan first.`);
+      }
+
       if (playerData?.faucetpay_email) {
         document.getElementById('faucetEmail').value = playerData.faucetpay_email;
       }
-      await loadPlayerWallet();
       refreshWithdrawBalanceUI();
       const bal = Number(playerData?.playable_balance || 0);
       const amtInput = document.getElementById('withdrawAmountInput');
@@ -2605,6 +2606,14 @@
 
       await loadPlayerWallet();
       refreshWithdrawBalanceUI();
+
+      const activeDebt = Number(playerData?.loan_debt || 0);
+      if (activeDebt > 0) {
+        closeWithdrawModal();
+        return alert(`⚠️ Active Loan Debt (${activeDebt.toFixed(4)} DOGE)!
+Please repay and settle your full loan before withdrawing.`);
+      }
+
       const bal = Number(playerData.playable_balance);
 
       if (bal < MIN_WITHDRAW_DOGE) {
@@ -2665,9 +2674,6 @@
       }
     }
 
-    // ==========================================
-    // 4-TIER REAL-PLAYER MATCHMAKING LOBBY
-    // ==========================================
     function generateUuidV4() {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
         return window.crypto.randomUUID();
@@ -2830,7 +2836,6 @@
 
       if (error || !Array.isArray(data)) return [];
       const activeRows = data.filter(r => r.status !== 'left' && r.status !== 'cancelled');
-      // Deduplicate same user_id keeping earliest row
       const seenUsers = new Set();
       const uniqueRows = [];
       for (const row of activeRows) {
@@ -2933,7 +2938,6 @@
       const uname = getDisplayUsername(currentUser, playerData);
       hasPlayedAnyMatchBefore = true;
 
-      // Step 1: Find any open waiting room in match_lobby first so 2nd real player joins 1st player's exact room_id
       const recentWindowMs = cfg.allowBots ? 60000 : 180000;
       const cutOffIso = new Date(Date.now() - recentWindowMs).toISOString();
 
@@ -3008,7 +3012,6 @@
 
       const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
       const alreadyInRoom = existingCheck.some(r => String(r.user_id) === String(currentUser.id));
-      const willHaveTwoOrMoreReal = existingCheck.filter(r => !r.is_bot && String(r.user_id) !== String(currentUser.id)).length >= 1;
       const joinStatus = 'waiting';
 
       if (!alreadyInRoom) {
@@ -3109,9 +3112,6 @@
       }, 1000);
     }
 
-    // ==========================================
-    // SHARED REALTIME CLASSIC LUDO ENGINE
-    // ==========================================
     const canvas = document.getElementById('ludoCanvas');
     const ctx = canvas.getContext('2d');
     const CELL = 30;
@@ -3271,7 +3271,6 @@
         ? row.tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56))
         : -1;
 
-      // Agar meri apni human turn chal rahi hai aur abhi move complete nahi hua, to purana/bot event meri dice & turn overwrite na kare
       if (
         wonSeatCheck < 0 &&
         row.status !== 'finished' &&
