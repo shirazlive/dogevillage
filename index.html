@@ -1,156 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="monetag" content="e223968a630ec6ac51ba5338bfa5e3cb">
-  <title>Doge Village - 4-Tier Classic Ludo & Doge Well</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐕</text></svg>">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doge Village — Free Dogecoin Faucet & 4-Tier Classic Ludo</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto; background: #111; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #140e08;
+      color: #fff;
+    }
 
     .village-fullscreen {
       position: relative;
       width: 100%;
-      min-height: 100dvh;
-      background: url('village.png') no-repeat center center;
+      height: 100dvh;
+      background: radial-gradient(circle at 50% 45%, #4a351c 0%, #26180a 65%, #120b04 100%);
+      background-image: url('village-bg.jpg'), radial-gradient(circle at 50% 45%, #4a351c 0%, #26180a 65%, #120b04 100%);
       background-size: cover;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      background-position: center;
+      overflow: hidden;
     }
 
     .welcome-banner-card {
-      display: none;
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 15;
-      background: rgba(34, 22, 11, 0.90);
-      backdrop-filter: blur(4px);
-      border: 1.5px solid #dda15e;
-      border-radius: 12px;
-      padding: 10px 12px;
-      max-width: 330px;
-      width: calc(100vw - 28px);
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: rgba(28, 18, 9, 0.94);
+      border: 2px solid #f1c40f;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
     }
 
     .welcome-banner-card h1 {
+      font-size: 16px;
       color: #f1c40f;
-      font-size: 14.5px;
-      margin-bottom: 3px;
-      text-shadow: 1px 1px 2px #000;
+      margin-bottom: 6px;
     }
 
     .welcome-banner-card p {
-      font-size: 10.5px;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: #f5ebd6;
-      line-height: 1.3;
-      margin-bottom: 7px;
+      margin-bottom: 10px;
     }
 
     .welcome-features {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-bottom: 8px;
-      text-align: left;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .feature-box {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(221, 161, 94, 0.45);
-      border-radius: 7px;
-      padding: 5px 6px;
-      font-size: 9.5px;
-      line-height: 1.2;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #ffeaa7;
     }
 
     .feature-box b {
       display: block;
-      color: #f1c40f;
+      color: #2ed573;
+      font-size: 11px;
       margin-bottom: 1px;
-      font-size: 10px;
     }
 
     .info-quick-links {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
-      margin-top: 6px;
-      margin-bottom: 6px;
+      margin-top: 8px;
     }
 
     .info-link-btn {
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(221, 161, 94, 0.55);
+      border: 1px solid rgba(221, 161, 94, 0.6);
       color: #ffeaa7;
       border-radius: 6px;
-      padding: 4px 6px;
+      padding: 4px 2px;
       font-size: 9.5px;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
-      transition: background 0.12s ease, color 0.12s ease;
     }
 
     .info-link-btn:hover {
-      background: rgba(241, 196, 15, 0.18);
-      color: #f1c40f;
+      background: rgba(241, 196, 15, 0.2);
     }
 
     .sidebar-toggle-fab {
       display: none;
       position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 25;
-      background: rgba(30, 20, 10, 0.94);
-      border: 1.5px solid #dda15e;
-      color: #f1c40f;
-      border-radius: 999px;
-      padding: 6px 12px;
+      top: 10px;
+      right: 10px;
+      z-index: 45;
+      background: #f39c12;
+      color: #111;
+      border: 1.5px solid #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.75);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }
 
     .dashboard-panel {
-      position: fixed;
+      position: absolute;
       top: 14px;
       right: 14px;
-      z-index: 20;
-      background: rgba(30, 20, 10, 0.88);
-      backdrop-filter: blur(5px);
-      border: 1.5px solid #dda15e;
-      border-radius: 14px;
-      padding: 9px 10px;
-      width: 278px;
+      z-index: 30;
+      width: 286px;
       max-height: calc(100dvh - 28px);
       overflow-y: auto;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.68);
-      color: #fff;
-      transition: transform 0.22s ease, opacity 0.22s ease;
+      background: rgba(26, 17, 8, 0.94);
+      border: 2px solid #dda15e;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
     .stats-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(221, 161, 94, 0.7);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(221, 161, 94, 0.5);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 6px 8px;
       margin-bottom: 5px;
     }
 
-    .balance-val { font-size: 12.5px; font-weight: 800; color: #2ed573; text-shadow: 1px 1px 2px #000; }
+    .balance-val { font-size: 12px; font-weight: 800; color: #2ed573; text-shadow: 1px 1px 2px #000; }
     .debt-val { font-size: 12px; font-weight: 800; color: #ff4757; text-shadow: 1px 1px 2px #000; }
 
     .streak-bar {
@@ -1205,7 +1197,7 @@
 
     const MONETAG_DIRECT_LINK_URL = 'https://uplcm.com/4/12380559';
     const SPONSOR_AD_SECONDS = 15;
-    const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
+    const MIN_WITHDRAW_DOGE = 0.00010000;
 
     function getSponsorDirectLinkUrl() {
       return (MONETAG_DIRECT_LINK_URL || '').trim();
@@ -1305,6 +1297,7 @@
         fullWin: 0.00000350,
         botSkipWin: 0.00000200,
         allowBots: true,
+        waitSeconds: 30,
         entryLabel: '100 Satoshi',
         winLabel: '350 Satoshi'
       },
@@ -1315,6 +1308,7 @@
         fullWin: 0.00003500,
         botSkipWin: 0.00003500,
         allowBots: false,
+        waitSeconds: 120,
         entryLabel: '1,000 Satoshi',
         winLabel: '3,500 Satoshi'
       },
@@ -1325,6 +1319,7 @@
         fullWin: 0.00035000,
         botSkipWin: 0.00035000,
         allowBots: false,
+        waitSeconds: 120,
         entryLabel: '10k Satoshi',
         winLabel: '35k Satoshi'
       },
@@ -1335,6 +1330,7 @@
         fullWin: 0.00350000,
         botSkipWin: 0.00350000,
         allowBots: false,
+        waitSeconds: 120,
         entryLabel: '100k Satoshi',
         winLabel: '350k Satoshi'
       }
@@ -1485,7 +1481,7 @@
     async function backToHomeFromWinModal() {
       stopFireworks();
       document.getElementById('winResultModal').style.display = 'none';
-      resetAllMatchAndLobbyState();
+      await resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
       toggleMobileDashboard(false);
@@ -1640,13 +1636,13 @@
     let sponsorOpenedAtMs = 0;
     let remainingSponsorSeconds = SPONSOR_AD_SECONDS;
 
+    // Shared room & synced timer state
     let lobbyCountdownInterval = null;
     let lobbyPollInterval = null;
     let lobbyChannel = null;
     let activeRoomId = null;
+    let activeRoomDeadlineMs = 0;
     let activeEntryFeePaid = 0;
-    let abandonedRoomIds = new Set();
-    let hasPlayedAnyMatchBefore = false;
     let botFillInProgress = false;
     let skippedTimerWithBots = false;
     let roomLaunchTriggered = false;
@@ -1657,7 +1653,6 @@
     let botActionBusy = false;
     let isRollingLocally = false;
     let isPushingState = false;
-    let lastStateSignature = "";
     let lastBannerText = "";
     let lastHintText = "";
     let lastTimerText = "";
@@ -2155,7 +2150,6 @@
     async function repayLoanManual() {
       if (!currentUser) return openAuthFromWelcome();
 
-      // Fetch latest balance & debt directly from Supabase before repaying
       const { data: freshPlayer, error: fetchErr } = await db
         .from('players')
         .select('playable_balance, loan_debt')
@@ -2177,7 +2171,6 @@
         return alert(`⚠️ Insufficient balance! You need at least ${repayAmount.toFixed(4)} DOGE playable balance to repay this loan portion.`);
       }
 
-      // 1. Try secure RPC function first (bypasses client-side RLS block cleanly)
       const { data: rpcData, error: rpcErr } = await db.rpc('repay_doge_loan');
       if (!rpcErr && rpcData) {
         if (rpcData.success === false) {
@@ -2188,7 +2181,6 @@
         return;
       }
 
-      // 2. Fallback to direct table update if RLS policy allows it
       const nextBalance = Number((balance - repayAmount).toFixed(8));
       const nextDebt = Number((debt - repayAmount).toFixed(8));
 
@@ -2333,7 +2325,7 @@
     }
 
     // ==========================================
-    // 4-TIER REAL-PLAYER MATCHMAKING LOBBY
+    // 4-TIER REAL-PLAYER MATCHMAKING LOBBY (SYNCED TIMER)
     // ==========================================
     function generateUuidV4() {
       if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -2412,6 +2404,7 @@
       }
       ludoRunning = false;
       activeRoomId = null;
+      activeRoomDeadlineMs = 0;
       activeEntryFeePaid = 0;
       botFillInProgress = false;
       skippedTimerWithBots = false;
@@ -2422,7 +2415,6 @@
       waitingForTokenClick = false;
       movableTokenIndices = [];
       winHandledForRoom = false;
-      lastStateSignature = "";
       lastBannerText = "";
       lastHintText = "";
       lastTimerText = "";
@@ -2483,7 +2475,10 @@
         return;
       }
       listEl.innerHTML = players
-        .map((p, idx) => `${idx + 1}. <b>${p.username}</b> ${p.is_bot ? "🤖 (Bot)" : "👤 (Real)"}`)
+        .map((p, idx) => {
+          const tag = idx === 0 && !p.is_bot ? "👑 (Room Host)" : (p.is_bot ? "🤖 (Bot)" : "👤 (Real)");
+          return `${idx + 1}. <b>${p.username}</b> ${tag}`;
+        })
         .join("<br>");
     }
 
@@ -2497,7 +2492,6 @@
 
       if (error || !Array.isArray(data)) return [];
       const activeRows = data.filter(r => r.status !== 'left' && r.status !== 'cancelled');
-      // Deduplicate same user_id keeping earliest row
       const seenUsers = new Set();
       const uniqueRows = [];
       for (const row of activeRows) {
@@ -2510,6 +2504,25 @@
       return uniqueRows;
     }
 
+    function computeSyncedSecondsLeft(rows, cfg, rpcSecondsLeft) {
+      const earliestRow = (rows || []).find(r => r && r.joined_at);
+      if (earliestRow && earliestRow.joined_at) {
+        const createdMs = Date.parse(earliestRow.joined_at);
+        if (!Number.isNaN(createdMs)) {
+          const deadlineMs = createdMs + (cfg.waitSeconds * 1000);
+          activeRoomDeadlineMs = deadlineMs;
+          return Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+        }
+      }
+      if (typeof rpcSecondsLeft === 'number' && !Number.isNaN(rpcSecondsLeft)) {
+        const sec = Math.max(0, Math.floor(rpcSecondsLeft));
+        activeRoomDeadlineMs = Date.now() + (sec * 1000);
+        return sec;
+      }
+      activeRoomDeadlineMs = Date.now() + (cfg.waitSeconds * 1000);
+      return cfg.waitSeconds;
+    }
+
     async function syncLobbySnapshot(roomId, cfg) {
       if (!roomId || roomLaunchTriggered || botFillInProgress) return;
       const rows = await fetchLobbyRowsForRoom(roomId);
@@ -2518,10 +2531,14 @@
       renderLobbyPlayers(rows);
       const realCount = rows.filter(r => !r.is_bot).length;
       const statusTextEl = document.getElementById('lobbyStatusText');
+      const countdownEl = document.getElementById('lobbyCountdown');
+
+      const syncedSec = computeSyncedSecondsLeft(rows, cfg);
+      if (countdownEl) countdownEl.innerText = String(syncedSec);
 
       if (statusTextEl) {
         statusTextEl.innerText = cfg.allowBots
-          ? `Real players in room: ${realCount}/4 (Total ${rows.length}/4). Waiting up to 30s for full ${cfg.winLabel}...`
+          ? `Real players in room: ${realCount}/4 (Total ${rows.length}/4). Synced room timer running for ${cfg.winLabel}...`
           : `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
       }
 
@@ -2529,6 +2546,13 @@
       if (shouldStartNow && !roomLaunchTriggered) {
         roomLaunchTriggered = true;
         await initOrJoinSharedRoom(roomId, rows);
+      } else if (syncedSec <= 0 && !roomLaunchTriggered) {
+        if (cfg.allowBots) {
+          await fillBotsAndEnterRoom(false);
+        } else {
+          await cancelLobbyMatchmaking();
+          alert("⏳ Not enough real players joined in time. Your entry fee has been refunded!");
+        }
       }
     }
 
@@ -2548,7 +2572,7 @@
       if (statusTextEl) {
         statusTextEl.innerText = isSkipAction
           ? "Skipping timer & filling seats with bots (Win reward: 200 Satoshi)..."
-          : "30s finished! Filling seats with bots (Full win reward: 350 Satoshi)...";
+          : "Timer finished! Filling seats with bots (Full win reward: 350 Satoshi)...";
       }
 
       let finalPlayers = [];
@@ -2598,13 +2622,10 @@
       if (playBtn) playBtn.disabled = true;
 
       const uname = getDisplayUsername(currentUser, playerData);
-      const candidateRoomId = generateUuidV4();
-
-      hasPlayedAnyMatchBefore = true;
-      activeRoomId = candidateRoomId;
+      const tempTxRoomId = generateUuidV4();
 
       const { data: entryData, error: entryError } = await db.rpc('pay_ludo_entry', {
-        p_room_id: activeRoomId,
+        p_room_id: tempTxRoomId,
         p_entry_fee: cfg.entryFee
       });
 
@@ -2616,84 +2637,28 @@
       activeEntryFeePaid = Number(entryData.deducted ?? cfg.entryFee);
       await loadPlayerWallet();
 
-      let matchedRoomId = activeRoomId;
-      let secondsLeft = cfg.allowBots ? 30 : 120;
-      let initialStatus = 'waiting';
+      const { data: matchRpcData, error: matchRpcError } = await db.rpc('join_or_create_room', {
+        p_tier: cfg.id
+      });
 
-      // 1) Shared Deterministic Tier Bucket Room ID (taki agar RLS ya RPC alag room de tab bhi dono real players 100% ek hi room_id me aayein!)
-      const bucketWindowMs = cfg.allowBots ? 45000 : 120000;
-      const bucketIndex = Math.floor(Date.now() / bucketWindowMs);
-      const bucketHex = bucketIndex.toString(16).padStart(12, '0').slice(-12);
-      const sharedBucketRoomId = `00000000-0000-4000-800${cfg.id}-${bucketHex}`;
-
-      // Purane stale rows (jo 2 min se purani waiting hain) is user ke liye cleanup karein
-      try {
-        await db
-          .from('match_lobby')
-          .update({ status: 'left' })
-          .eq('user_id', currentUser.id)
-          .eq('status', 'waiting')
-          .neq('room_id', sharedBucketRoomId);
-      } catch (_) {}
-
-      // Pehle check karein kya current ya pichle active bucket me pehle se koi real player waiting hai
-      const prevBucketHex = Math.max(0, bucketIndex - 1).toString(16).padStart(12, '0').slice(-12);
-      const prevBucketRoomId = `00000000-0000-4000-800${cfg.id}-${prevBucketHex}`;
-
-      let targetRoomId = sharedBucketRoomId;
-      const { data: openWaitingRows } = await db
-        .from('match_lobby')
-        .select('room_id, user_id, is_bot, status, joined_at')
-        .in('room_id', [prevBucketRoomId, sharedBucketRoomId])
-        .eq('status', 'waiting')
-        .order('joined_at', { ascending: true });
-
-      if (Array.isArray(openWaitingRows) && openWaitingRows.length > 0) {
-        const recentCutOff = Date.now() - (cfg.allowBots ? 32000 : 120000);
-        const validPrevRows = openWaitingRows.filter(r =>
-          r.room_id === prevBucketRoomId &&
-          !r.is_bot &&
-          !abandonedRoomIds.has(r.room_id) &&
-          Date.parse(r.joined_at || 0) >= recentCutOff
-        );
-        const validCurrRows = openWaitingRows.filter(r =>
-          r.room_id === sharedBucketRoomId &&
-          !r.is_bot &&
-          !abandonedRoomIds.has(r.room_id) &&
-          Date.parse(r.joined_at || 0) >= recentCutOff
-        );
-
-        if (validPrevRows.length > 0 && validPrevRows.length < 4) {
-          targetRoomId = prevBucketRoomId;
-        } else if (validCurrRows.length < 4) {
-          targetRoomId = sharedBucketRoomId;
+      if (matchRpcError || !matchRpcData?.success || !matchRpcData?.room_id) {
+        const { data: curPlayer } = await db
+          .from('players')
+          .select('playable_balance')
+          .eq('id', currentUser.id)
+          .single();
+        if (curPlayer) {
+          const refundedBal = Number((Number(curPlayer.playable_balance) + activeEntryFeePaid).toFixed(8));
+          await db.from('players').update({ playable_balance: refundedBal }).eq('id', currentUser.id);
         }
+        activeEntryFeePaid = 0;
+        if (playBtn) playBtn.disabled = false;
+        await loadPlayerWallet();
+        return alert("Matchmaking Error: " + (matchRpcError?.message || matchRpcData?.message || "Could not join room"));
       }
 
-      matchedRoomId = targetRoomId;
+      const matchedRoomId = matchRpcData.room_id;
       activeRoomId = matchedRoomId;
-
-      const existingCheck = await fetchLobbyRowsForRoom(matchedRoomId);
-      const alreadyInRoom = existingCheck.some(r => r.user_id === currentUser.id);
-      if (!alreadyInRoom) {
-        const { error: insErr } = await db.from('match_lobby').insert({
-          room_id: matchedRoomId,
-          user_id: currentUser.id,
-          username: uname,
-          is_bot: false,
-          status: 'waiting',
-          joined_at: new Date().toISOString()
-        });
-        if (insErr) {
-          console.error("match_lobby insert error:", insErr.message);
-        }
-      }
-
-      const refreshedLobby = await fetchLobbyRowsForRoom(matchedRoomId);
-      const oldestJoinedMs = refreshedLobby?.[0]?.joined_at ? Date.parse(refreshedLobby[0].joined_at) : Date.now();
-      const elapsedLobbySec = Math.max(0, Math.floor((Date.now() - oldestJoinedMs) / 1000));
-      secondsLeft = cfg.allowBots ? Math.max(6, 30 - elapsedLobbySec) : Math.max(15, 120 - elapsedLobbySec);
-      initialStatus = refreshedLobby?.[0]?.status || 'waiting';
 
       let currentPlayers = await fetchLobbyRowsForRoom(matchedRoomId);
       if (!currentPlayers || currentPlayers.length === 0) {
@@ -2701,10 +2666,13 @@
           user_id: currentUser.id,
           username: uname,
           is_bot: false,
-          status: initialStatus,
-          joined_at: new Date().toISOString()
+          status: matchRpcData.status || 'waiting',
+          joined_at: matchRpcData.room_created_at || new Date().toISOString()
         }];
       }
+
+      const secondsLeft = computeSyncedSecondsLeft(currentPlayers, cfg, matchRpcData.seconds_left);
+      const initialStatus = matchRpcData.status || 'waiting';
 
       const lobbyModal = document.getElementById('lobbyModal');
       const lobbyTitle = document.getElementById('lobbyModalTitle');
@@ -2718,8 +2686,10 @@
       countdownEl.innerText = String(secondsLeft);
 
       if (cfg.allowBots) {
-        statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting up to 30s for full ${cfg.winLabel} reward...`;
-        ruleNoteEl.innerHTML = `Real players join first • Full 30s wait = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
+        statusTextEl.innerText = realCount > 1
+          ? `Joined existing room! Real players: ${realCount}/4 (Synced timer: ${secondsLeft}s)`
+          : `Room created! Real players: ${realCount}/4. Waiting up to ${cfg.waitSeconds}s for full ${cfg.winLabel} reward...`;
+        ruleNoteEl.innerHTML = `Real players join first • Full ${cfg.waitSeconds}s timer = <b>350 Satoshi</b> win | Skip with Bots = <b>200 Satoshi</b> win`;
         botsNowBtn.style.display = 'block';
       } else {
         statusTextEl.innerText = `Real players in room: ${realCount}/4. Waiting for 4 real players (No Bots on this table)...`;
@@ -2754,9 +2724,9 @@
 
       lobbyCountdownInterval = setInterval(async () => {
         if (roomLaunchTriggered || botFillInProgress) return;
-        secondsLeft -= 1;
-        if (secondsLeft > 0) {
-          countdownEl.innerText = String(secondsLeft);
+        const leftNow = Math.max(0, Math.ceil((activeRoomDeadlineMs - Date.now()) / 1000));
+        if (leftNow > 0) {
+          countdownEl.innerText = String(leftNow);
         } else {
           countdownEl.innerText = "0";
           if (cfg.allowBots) {
@@ -2766,7 +2736,7 @@
             alert("⏳ Not enough real players joined in time. Your entry fee has been refunded!");
           }
         }
-      }, 1000);
+      }, 500);
     }
 
     // ==========================================
@@ -2928,7 +2898,6 @@
         ? row.tokens.findIndex(arr => Array.isArray(arr) && arr.every(s => s === 56))
         : -1;
 
-      // Agar meri apni human turn chal rahi hai aur abhi move complete nahi hua, to purana/bot event meri dice & turn overwrite na kare
       if (
         wonSeatCheck < 0 &&
         row.status !== 'finished' &&
@@ -3140,9 +3109,7 @@
 
     async function leaveGameDuringMatch() {
       const roomToLeave = activeRoomId;
-      hasPlayedAnyMatchBefore = true;
       if (roomToLeave) {
-        abandonedRoomIds.add(roomToLeave);
         try { await db.rpc('leave_ludo_room', { p_room_id: roomToLeave }); } catch (_) {}
       }
 
