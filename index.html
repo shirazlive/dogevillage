@@ -912,29 +912,6 @@
     .player-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 11px; font-weight: bold; }
     .leg-item { padding: 5px 6px; border-radius: 6px; color: #fff; text-shadow: 1px 1px 1px #000; }
 
-    .center-bottom-ad-dock {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(26, 18, 11, 0.92);
-      border: 1.5px solid #dda15e;
-      border-radius: 10px;
-      padding: 6px 14px;
-      min-width: 260px;
-      max-width: min(468px, calc(100vw - 24px));
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
-    }
-
-    @media (max-width: 768px) {
-      .center-bottom-ad-dock {
-        bottom: 8px;
-        padding: 5px 10px;
-        min-width: 220px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1032,7 +1009,6 @@
 
     <div class="well-click-target" onclick="joinWellPool()" title="Tap Doge Well Pool!"></div>
     <div id="waveBubble" class="wave-bubble">🌊 Doge Well mein 1 DOGE donate kro aur 10x jeeto! 🐕</div>
-    <div id="centerBottomAdDock" class="center-bottom-ad-dock"></div>
   </div>
 
   <!-- SITE INFO HUB MODAL -->
@@ -2048,7 +2024,6 @@
 
     window.onload = async () => {
       mountAdBanner('homeAdBox');
-      mountAdBanner('centerBottomAdDock');
       const { data: { session } } = await db.auth.getSession();
       if (session) {
         currentUser = session.user;
