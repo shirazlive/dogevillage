@@ -3136,22 +3136,32 @@
           document.getElementById('timerBadge').innerText = timerText;
         }
 
-        if (waitingForTokenClick || isRollingLocally || isPushingState || botActionBusy) return;
+        if (isRollingLocally || isPushingState || botActionBusy) return;
 
         const activeSeat = seatsState[currentTurn];
         const firstRealSeatIdx = seatsState.findIndex(s => s && !s.is_bot && !s.left_by_user);
         const amIBotController = (firstRealSeatIdx === -1) ? (mySeatIndex === 0) : (mySeatIndex === firstRealSeatIdx);
 
+        if (activeSeat && !activeSeat.is_bot && remaining <= 0 && (currentTurn === mySeatIndex || amIBotController)) {
+          botActionBusy = true;
+          const hadPendingRoll = (currentTurn === mySeatIndex && waitingForTokenClick && diceValue >= 1 && diceValue <= 6);
+          const pendingRollVal = hadPendingRoll ? diceValue : null;
+          const pendingSixStreak = hadPendingRoll ? sixCount : 0;
+          waitingForTokenClick = false;
+          movableTokenIndices = [];
+          activateAutoBotForSeat(currentTurn);
+          updateTurnUI();
+          drawBoard();
+          await executeTurnForSeat(currentTurn, pendingRollVal, pendingSixStreak);
+          return;
+        }
+
+        if (waitingForTokenClick) return;
+
         if (activeSeat && activeSeat.is_bot && amIBotController && elapsedSec >= 1) {
           botActionBusy = true;
           await executeTurnForSeat(currentTurn);
           return;
-        }
-
-        if (activeSeat && !activeSeat.is_bot && currentTurn === mySeatIndex && remaining <= 0) {
-          botActionBusy = true;
-          activateAutoBotForSeat(currentTurn);
-          await executeTurnForSeat(currentTurn);
         }
       }, 600);
     }
@@ -3548,7 +3558,6 @@
       if (currentTurn !== mySeatIndex || waitingForTokenClick) return;
 
       isRollingLocally = true;
-      turnStartedAtMs = Date.now();
       updateTurnUI();
 
       rollDiceAnimation(async (val) => {
@@ -3715,15 +3724,20 @@
       }
     });
 
-    async function executeTurnForSeat(pIdx) {
+    async function executeTurnForSeat(pIdx, presetRoll = null, presetSixStreak = null) {
       if (!ludoRunning) {
         botActionBusy = false;
         return;
       }
 
-      sfxDice();
-      const roll = Math.floor(Math.random() * 6) + 1;
-      const nextSixStreak = (roll === 6) ? (sixCount + 1) : 0;
+      const usingPresetRoll = (typeof presetRoll === 'number' && presetRoll >= 1 && presetRoll <= 6);
+      if (!usingPresetRoll) {
+        sfxDice();
+      }
+      const roll = usingPresetRoll ? presetRoll : (Math.floor(Math.random() * 6) + 1);
+      const nextSixStreak = usingPresetRoll
+        ? (typeof presetSixStreak === 'number' ? presetSixStreak : (roll === 6 ? 1 : 0))
+        : ((roll === 6) ? (sixCount + 1) : 0);
       const movable = (nextSixStreak >= 3) ? [] : [0, 1, 2, 3].filter(t => canMoveToken(pIdx, t, roll));
       const seatObj = seatsState[pIdx];
       const actorName = seatObj?.username || "Bot";
