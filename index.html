@@ -912,6 +912,76 @@
     .player-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 11px; font-weight: bold; }
     .leg-item { padding: 5px 6px; border-radius: 6px; color: #fff; text-shadow: 1px 1px 1px #000; }
 
+
+    .wide-modal-box {
+      max-width: 520px;
+      text-align: left;
+      padding: 16px 18px;
+    }
+
+    .well-status-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(221, 161, 94, 0.6);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #ffeaa7;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .well-rule-box {
+      background: rgba(241, 196, 15, 0.10);
+      border: 1px solid rgba(241, 196, 15, 0.45);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #f5ebd6;
+      margin-bottom: 10px;
+    }
+
+    .donor-table-wrap {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid rgba(221, 161, 94, 0.55);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      margin-top: 6px;
+    }
+
+    .dv-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      color: #fff;
+      text-align: left;
+    }
+
+    .dv-data-table th {
+      position: sticky;
+      top: 0;
+      background: #2b1d0e;
+      color: #f1c40f;
+      padding: 7px 8px;
+      border-bottom: 1px solid #dda15e;
+      font-weight: 800;
+    }
+
+    .dv-data-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f5ebd6;
+    }
+
+    .dv-data-table tr.top-1 td { background: rgba(241, 196, 15, 0.16); }
+    .dv-data-table tr.top-2 td { background: rgba(189, 195, 199, 0.12); }
+    .dv-data-table tr.top-3 td { background: rgba(205, 127, 50, 0.14); }
+
   </style>
 </head>
 <body>
@@ -982,18 +1052,25 @@
         <span>🔥 Streak: <b id="streakCount">0</b></span>
       </div>
 
-      <div class="queue-box">
+      <div class="streak-bar" style="background: rgba(46, 213, 115, 0.10); border-color: rgba(46, 213, 115, 0.45);">
+        <span>🪙 Faucets: <b id="faucetClaimsHud">0</b>/10</span>
+        <span>👥 Squad: <b id="squadCountHud">0</b>/3</span>
+      </div>
+
+      <div class="queue-box" style="cursor: pointer;" onclick="openDogeWellModal()" title="Open Doge Well Pool & Donors">
         <b>🌊 Doge Well 10x Pool:</b> <span id="poolCount">...</span> / 10 DOGE<br>
-        <span style="font-size: 9.5px; color: #f1c40f;">1 DOGE = Win 10 DOGE (FIFO Queue)</span>
+        <span style="font-size: 9.5px; color: #f1c40f;">1 DOGE = Win 10 DOGE (Tap for Donors &amp; Rules)</span>
       </div>
 
       <div class="btn-grid">
         <button class="btn btn-ludo btn-span-2" id="playLudoBtn" onclick="openTierSelectModal()">🎲 Play Classic Ludo (Win up to 3.5x!)</button>
         <button class="btn btn-faucet btn-span-2" id="faucetClaimBtn" onclick="openFaucetModal()">🪙 Claim Faucet (+100 Satoshi)</button>
-        <button class="btn btn-well" onclick="joinWellPool()">🏊 Doge Well (1)</button>
+        <button class="btn btn-well" id="wellOpenBtn" onclick="openDogeWellModal()">🏊 Doge Well (1)</button>
         <button class="btn btn-loan" id="loanBtn" onclick="takeLoan()">🏦 Borrow 1 DOGE</button>
         <button class="btn btn-repay" onclick="repayLoanManual()">💳 Repay Loan</button>
         <button class="btn btn-withdraw" id="withdrawOpenBtn" onclick="openWithdrawModal()">💸 Withdraw (10k Sat)</button>
+        <button class="btn btn-ad" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
+        <button class="btn btn-bots-now" onclick="openSquadGuideModal()">👑 3-Friend Gold Loop</button>
         <button class="btn btn-logout btn-span-2" onclick="logoutUser()">🚪 Logout</button>
       </div>
 
@@ -1007,8 +1084,146 @@
       <div class="homepage-ad-box" id="homeAdBox" style="min-height: 44px; margin-top: 6px;"></div>
     </div>
 
-    <div class="well-click-target" onclick="joinWellPool()" title="Tap Doge Well Pool!"></div>
+    <div class="well-click-target" onclick="openDogeWellModal()" title="Open Doge Well Pool & Donors"></div>
     <div id="waveBubble" class="wave-bubble">🌊 Doge Well mein 1 DOGE donate kro aur 10x jeeto! 🐕</div>
+  </div>
+
+  <!-- DOGE WELL 10X POOL & DONORS MODAL -->
+  <div id="dogeWellModal" class="modal">
+    <div class="modal-content wide-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="color: #f1c40f; font-size: 16px;">🌊 Doge Well 10x Community Pool</h3>
+        <button type="button" class="btn btn-sound" style="width:auto; padding:4px 9px;" onclick="closeDogeWellModal()">✕</button>
+      </div>
+
+      <div class="well-status-pill" style="margin-top: 10px;">
+        <span>🌊 Current Pool: <b id="wellModalPoolText" style="color:#f1c40f;">... / 10 DOGE</b></span>
+        <span>🔐 Eligibility: <b id="wellModalLoanLockText">Checking...</b></span>
+      </div>
+
+      <div class="well-rule-box">
+        <div><b>📜 Doge Well 10x Rules &amp; How It Works:</b></div>
+        <ul style="padding-left: 16px; margin-top: 4px;">
+          <li><b>Donate 1.0000 DOGE</b> to enter the FIFO (First-In, First-Out) community queue.</li>
+          <li>When the pool reaches <b>10 / 10 DOGE</b>, the next player in line receives a <b>10x payout (10.0000 DOGE)</b>!</li>
+          <li><b>Loan Lock Rule:</b> Users with an active loan <b>cannot</b> participate. Only users with <b>Loan Debt = 0</b> and at least <b>1.0000 DOGE</b> balance can donate.</li>
+        </ul>
+      </div>
+
+      <div id="wellActionStatusMsg" style="font-size: 11px; color: #ffeaa7; margin-bottom: 8px;"></div>
+
+      <div style="display:flex; gap:8px; margin-bottom: 10px;">
+        <button type="button" id="wellDonateConfirmBtn" class="btn btn-well" style="flex:1; padding:8px; font-size:11.5px;" onclick="donateToDogeWell()">
+          🌊 Donate 1.0000 DOGE to Pool
+        </button>
+        <button type="button" class="btn btn-sound" style="width:auto; padding:8px 10px;" onclick="loadDogeWellDonors()">↻ Refresh</button>
+      </div>
+
+      <div style="font-size: 12px; font-weight: 800; color: #f1c40f;">📋 Recent Doge Well Donors</div>
+      <div class="donor-table-wrap">
+        <table class="dv-data-table">
+          <thead>
+            <tr>
+              <th style="width:54px;">Sr. No.</th>
+              <th>User Name</th>
+              <th>Donated DOGE</th>
+              <th>Donate Date</th>
+            </tr>
+          </thead>
+          <tbody id="wellDonorsTbody">
+            <tr><td colspan="4" style="text-align:center; color:#ccc;">Loading donors...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboardModal" class="modal">
+    <div class="modal-content wide-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="color: #f1c40f; font-size: 16px;">🏆 Doge Village Leaderboard</h3>
+        <button type="button" class="btn btn-sound" style="width:auto; padding:4px 9px;" onclick="closeLeaderboardModal()">✕</button>
+      </div>
+
+      <div class="well-status-pill" style="margin-top: 10px;">
+        <span>👥 Total Registered Users: <b id="totalUsersCountText" style="color:#2ed573;">...</b></span>
+        <span>🥇 Ranked By: <b style="color:#f1c40f;">Most Wins</b></span>
+      </div>
+
+      <div class="donor-table-wrap" style="max-height: 280px;">
+        <table class="dv-data-table">
+          <thead>
+            <tr>
+              <th style="width:46px;">Rank</th>
+              <th>Player</th>
+              <th>Wins</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTbody">
+            <tr><td colspan="4" style="text-align:center; color:#ccc;">Loading leaderboard...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 FRIENDS + 1 DOGE GOLD TABLE LOOP MODAL -->
+  <div id="squadGuideModal" class="modal">
+    <div class="modal-content wide-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="color: #f1c40f; font-size: 15.5px;">👑 New User Gold Loop (3 Friends + 1 DOGE Loan)</h3>
+        <button type="button" class="btn btn-sound" style="width:auto; padding:4px 9px;" onclick="closeSquadGuideModal()">✕</button>
+      </div>
+
+      <div class="well-status-pill" style="margin-top: 10px;">
+        <span>🪙 Faucet Claims: <b id="modalFaucetClaimsCount" style="color:#f1c40f;">0 / 10</b></span>
+        <span>👥 Invited Friends: <b id="modalSquadFriendsCount" style="color:#2ed573;">0 / 3</b></span>
+      </div>
+
+      <div class="well-rule-box">
+        <div><b>🔁 How the Gold Table (0.001 DOGE) Loop Works:</b></div>
+        <ul style="padding-left: 16px; margin-top: 4px;">
+          <li><b>Step 1 — 10 Faucet Claims:</b> Claim faucet at least <b>10 times</b> first so you can unlock the <b>1.0000 DOGE</b> loan.</li>
+          <li><b>Step 2 — Invite 3 Friends:</b> Share your invite link with 3 friends and take your <b>1.0000 DOGE</b> loan.</li>
+          <li><b>Step 3 — Play Gold Table (0.001 DOGE):</b> Join the <b>0.001 DOGE</b> Gold table. If you win (<b>3.5x = 0.0035 DOGE</b>), your total is <b>1.0035 DOGE</b> — repay <b>1.0000 DOGE</b> loan and withdraw <b>0.0035 DOGE</b>!</li>
+          <li><b>Step 4 — Other 3 Members:</b> Each of the other 3 members has <b>0.9990 DOGE</b> left and can keep playing to try winning too.</li>
+        </ul>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(221,161,94,0.5); border-radius: 8px; padding: 9px 10px; margin-bottom: 10px;">
+        <div style="font-size: 10.5px; color: #ffeaa7; margin-bottom: 5px;"><b>Your Invite Link:</b></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="myInviteLinkInput" readonly style="margin:0; padding:6px 8px; font-size:11px; background:#fff; color:#111;">
+          <button type="button" class="btn btn-faucet" style="width:auto; padding:6px 10px; font-size:10.5px;" onclick="copyMyInviteLink()">Copy</button>
+        </div>
+        <div id="inviteCopyFeedback" style="font-size:10.5px; color:#2ed573; margin-top:4px; min-height:14px;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="btn btn-loan" onclick="closeSquadGuideModal(); takeLoan();">🏦 Take 1 DOGE Loan</button>
+        <button type="button" class="btn btn-ludo" onclick="closeSquadGuideModal(); selectLudoTier(4);">👑 Play Gold Table (0.001)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 FAUCET CLAIMS REQUIREMENT POPUP -->
+  <div id="loanGateModal" class="modal">
+    <div class="modal-content" style="max-width: 370px;">
+      <div style="font-size: 32px; margin-bottom: 6px;">🪙🔒</div>
+      <h3 style="color: #f1c40f; font-size: 16px; margin-bottom: 6px;">Faucet Requirement</h3>
+      <p id="loanGateMessage" style="font-size: 12.5px; color: #fff; line-height: 1.45; margin-bottom: 10px;">
+        You need to claim 10 faucet to take 1 doge
+      </p>
+      <div style="font-size: 11.5px; color: #ffeaa7; margin-bottom: 12px;">
+        Your Faucet Claims: <b id="loanGateProgressText" style="color:#2ed573;">0 / 10</b>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="btn btn-faucet" onclick="closeLoanGateModal(); openFaucetModal();">🪙 Claim Faucet</button>
+        <button type="button" class="btn btn-logout" style="margin:0;" onclick="closeLoanGateModal()">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- SITE INFO HUB MODAL -->
@@ -1328,6 +1543,7 @@
     const MONETAG_DIRECT_LINK_URL = 'https://uplcm.com/4/12380559';
     const SPONSOR_AD_SECONDS = 15;
     const MIN_WITHDRAW_DOGE = 0.00010000; // 10,000 Doge Satoshis
+    const REQUIRED_FAUCET_CLAIMS_FOR_LOAN = 10;
 
     const FAUCETPAY_REFERRAL_URL = 'https://faucetpay.io/?r=YOUR_REFERRAL_CODE';
     const FAUCETPAY_BANNER_IMAGE_URL = '';
@@ -1351,6 +1567,365 @@
       const raw = (FAUCETPAY_REFERRAL_URL || '').trim();
       if (!raw || raw.includes('YOUR_REFERRAL_CODE')) return '';
       return raw;
+    }
+
+    function captureReferralFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = sanitizeUsername(params.get('ref') || '');
+        if (ref && !localStorage.getItem('dv_referred_by')) {
+          localStorage.setItem('dv_referred_by', ref);
+        }
+      } catch (_) {}
+    }
+
+    function getFaucetClaimsCount() {
+      const key = currentUser ? `dv_faucet_claims_${currentUser.id}` : 'dv_faucet_claims_guest';
+      const localCount = Number(localStorage.getItem(key) || 0);
+      const dbCount = Number(playerData?.faucet_claims_count || playerData?.faucet_claims || 0);
+      return Math.max(Number.isFinite(localCount) ? localCount : 0, Number.isFinite(dbCount) ? dbCount : 0);
+    }
+
+    function incrementFaucetClaimsCount() {
+      const key = currentUser ? `dv_faucet_claims_${currentUser.id}` : 'dv_faucet_claims_guest';
+      const nextVal = getFaucetClaimsCount() + 1;
+      localStorage.setItem(key, String(nextVal));
+      playerData.faucet_claims_count = nextVal;
+      refreshSquadAndFaucetHud();
+      return nextVal;
+    }
+
+    function getSquadFriendsCount() {
+      const key = currentUser ? `dv_squad_count_${currentUser.id}` : 'dv_squad_count_guest';
+      const localCount = Number(localStorage.getItem(key) || 0);
+      const dbCount = Number(playerData?.referrals_count || playerData?.squad_count || 0);
+      return Math.max(Number.isFinite(localCount) ? localCount : 0, Number.isFinite(dbCount) ? dbCount : 0);
+    }
+
+    function refreshSquadAndFaucetHud() {
+      const fc = getFaucetClaimsCount();
+      const sc = getSquadFriendsCount();
+      const hudF = document.getElementById('faucetClaimsHud');
+      const hudS = document.getElementById('squadCountHud');
+      const modF = document.getElementById('modalFaucetClaimsCount');
+      const modS = document.getElementById('modalSquadFriendsCount');
+      if (hudF) hudF.innerText = String(fc);
+      if (hudS) hudS.innerText = String(sc);
+      if (modF) modF.innerText = `${fc} / ${REQUIRED_FAUCET_CLAIMS_FOR_LOAN}`;
+      if (modS) modS.innerText = `${sc} / 3`;
+    }
+
+    function openLoanGateModal(claimsCount) {
+      const msgEl = document.getElementById('loanGateMessage');
+      const progEl = document.getElementById('loanGateProgressText');
+      if (msgEl) msgEl.innerText = 'You need to claim 10 faucet to take 1 doge';
+      if (progEl) progEl.innerText = `${claimsCount} / ${REQUIRED_FAUCET_CLAIMS_FOR_LOAN} Faucet Claims`;
+      document.getElementById('loanGateModal').style.display = 'flex';
+    }
+
+    function closeLoanGateModal() {
+      document.getElementById('loanGateModal').style.display = 'none';
+    }
+
+    function openSquadGuideModal() {
+      refreshSquadAndFaucetHud();
+      const uname = currentUser ? getDisplayUsername(currentUser, playerData) : '';
+      const invUrl = uname
+        ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(uname)}`
+        : `${window.location.origin}${window.location.pathname}`;
+      const inputEl = document.getElementById('myInviteLinkInput');
+      const fbEl = document.getElementById('inviteCopyFeedback');
+      if (inputEl) inputEl.value = invUrl;
+      if (fbEl) fbEl.innerText = '';
+      document.getElementById('squadGuideModal').style.display = 'flex';
+    }
+
+    function closeSquadGuideModal() {
+      document.getElementById('squadGuideModal').style.display = 'none';
+    }
+
+    async function copyMyInviteLink() {
+      const inputEl = document.getElementById('myInviteLinkInput');
+      const fbEl = document.getElementById('inviteCopyFeedback');
+      if (!inputEl) return;
+      try {
+        await navigator.clipboard.writeText(inputEl.value);
+        if (fbEl) fbEl.innerText = '✅ Invite link copied! Share with 3 friends.';
+      } catch (_) {
+        inputEl.select();
+        if (fbEl) fbEl.innerText = '📋 Invite link selected — copy it now.';
+      }
+    }
+
+    function formatShortDate(rawDate) {
+      if (!rawDate) return 'Just now';
+      const d = new Date(rawDate);
+      if (Number.isNaN(d.getTime())) return String(rawDate).slice(0, 10);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderWellDonorsTable(rows) {
+      const tbody = document.getElementById('wellDonorsTbody');
+      if (!tbody) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ccc;">No donations recorded yet. Be the first!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((row, idx) => {
+        const uname = sanitizeUsername(row.username || row.user_name || row.donor_name || '') || 'DogePlayer';
+        const amt = Number(row.amount ?? row.donated_doge ?? row.doge_amount ?? 1).toFixed(4);
+        const dt = formatShortDate(row.created_at || row.donated_at || row.date);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><b>@${uname}</b></td>
+            <td style="color:#2ed573; font-weight:700;">${amt} DOGE</td>
+            <td>${dt}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadDogeWellDonors() {
+      const tbody = document.getElementById('wellDonorsTbody');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ccc;">Loading donors...</td></tr>`;
+      }
+
+      const { data, error } = await db
+        .from('doge_well_donations')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (!error && Array.isArray(data)) {
+        renderWellDonorsTable(data);
+        return;
+      }
+
+      const localKey = 'dv_well_donors_history';
+      let localRows = [];
+      try {
+        localRows = JSON.parse(localStorage.getItem(localKey) || '[]');
+      } catch (_) {
+        localRows = [];
+      }
+      renderWellDonorsTable(localRows);
+    }
+
+    function recordLocalWellDonation(username, amountDoge) {
+      const localKey = 'dv_well_donors_history';
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(localKey) || '[]');
+      } catch (_) {
+        list = [];
+      }
+      list.unshift({
+        username,
+        amount: Number(amountDoge),
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem(localKey, JSON.stringify(list.slice(0, 50)));
+    }
+
+    function refreshDogeWellModalState() {
+      const poolTextEl = document.getElementById('wellModalPoolText');
+      const lockTextEl = document.getElementById('wellModalLoanLockText');
+      const statusEl = document.getElementById('wellActionStatusMsg');
+      const donateBtn = document.getElementById('wellDonateConfirmBtn');
+
+      if (poolTextEl) {
+        poolTextEl.innerText = `${poolCount} / 10 DOGE`;
+      }
+
+      const debt = Number(playerData?.loan_debt || 0);
+      const bal = Number(playerData?.playable_balance || 0);
+
+      if (!currentUser) {
+        if (lockTextEl) {
+          lockTextEl.style.color = '#ffeaa7';
+          lockTextEl.innerText = 'Login Required';
+        }
+        if (statusEl) {
+          statusEl.style.color = '#ffeaa7';
+          statusEl.innerText = 'Please login to donate 1 DOGE to the Doge Well.';
+        }
+        if (donateBtn) donateBtn.disabled = false;
+        return;
+      }
+
+      if (debt > 0) {
+        if (lockTextEl) {
+          lockTextEl.style.color = '#ff4757';
+          lockTextEl.innerText = `LOCKED (Debt: ${debt.toFixed(4)})`;
+        }
+        if (statusEl) {
+          statusEl.style.color = '#ff4757';
+          statusEl.innerText = `🔒 You have an active loan (${debt.toFixed(4)} DOGE). Repay your loan first to participate in Doge Well!`;
+        }
+        if (donateBtn) donateBtn.disabled = true;
+        return;
+      }
+
+      if (lockTextEl) {
+        lockTextEl.style.color = '#2ed573';
+        lockTextEl.innerText = 'UNLOCKED (Loan: 0)';
+      }
+
+      if (bal < 1.0000) {
+        if (statusEl) {
+          statusEl.style.color = '#ffeaa7';
+          statusEl.innerText = `⚠️ Need 1.0000 DOGE balance to donate (Current: ${bal.toFixed(8)} DOGE).`;
+        }
+        if (donateBtn) donateBtn.disabled = true;
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.style.color = '#2ed573';
+        statusEl.innerText = '✅ Eligible! Your loan is 0 and balance is ≥ 1.0000 DOGE.';
+      }
+      if (donateBtn) donateBtn.disabled = false;
+    }
+
+    async function openDogeWellModal() {
+      await fetchWellPool();
+      if (currentUser) {
+        await loadPlayerWallet();
+      }
+      refreshDogeWellModalState();
+      await loadDogeWellDonors();
+      document.getElementById('dogeWellModal').style.display = 'flex';
+    }
+
+    function closeDogeWellModal() {
+      document.getElementById('dogeWellModal').style.display = 'none';
+    }
+
+    async function donateToDogeWell() {
+      if (!currentUser) {
+        closeDogeWellModal();
+        return openAuthFromWelcome();
+      }
+
+      await loadPlayerWallet();
+      const debt = Number(playerData?.loan_debt || 0);
+      const bal = Number(playerData?.playable_balance || 0);
+
+      if (debt > 0) {
+        refreshDogeWellModalState();
+        return alert(`🔒 You cannot participate in Doge Well while you have an active loan (${debt.toFixed(4)} DOGE). Please repay your loan first!`);
+      }
+
+      if (bal < 1.0000) {
+        refreshDogeWellModalState();
+        return alert("⚠️ You need at least 1.00 DOGE in your balance to join the Well Pool!");
+      }
+
+      const donateBtn = document.getElementById('wellDonateConfirmBtn');
+      if (donateBtn) donateBtn.disabled = true;
+
+      const { data, error } = await db.rpc('join_doge_well');
+      if (donateBtn) donateBtn.disabled = false;
+
+      if (error) return alert("Error: " + error.message);
+      if (!data?.success) return alert(data?.message || "Could not join Doge Well.");
+
+      poolCount = data.pool_count;
+      document.getElementById('poolCount').innerText = poolCount;
+
+      const uname = getDisplayUsername(currentUser, playerData);
+      recordLocalWellDonation(uname, 1.0000);
+      try {
+        await db.from('doge_well_donations').insert({
+          user_id: currentUser.id,
+          username: uname,
+          amount: 1.0000,
+          created_at: new Date().toISOString()
+        });
+      } catch (_) {}
+
+      await loadPlayerWallet();
+      refreshDogeWellModalState();
+      await loadDogeWellDonors();
+
+      if (data.hit_target) {
+        alert("🎉 DOGE Well Target Reached (10/10)!
+You won 10.00 DOGE!");
+      } else {
+        alert("✅ Successfully donated 1 DOGE to Well Queue! Pool: " + poolCount + "/10");
+      }
+    }
+
+    async function openLeaderboardModal() {
+      document.getElementById('leaderboardModal').style.display = 'flex';
+      const totalEl = document.getElementById('totalUsersCountText');
+      const tbody = document.getElementById('leaderboardTbody');
+      if (totalEl) totalEl.innerText = '...';
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ccc;">Loading leaderboard...</td></tr>`;
+      }
+
+      const { count: exactCount } = await db
+        .from('players')
+        .select('id', { count: 'exact', head: true });
+
+      const { data: rows, error } = await db
+        .from('players')
+        .select('id, username, wins, playable_balance')
+        .order('wins', { ascending: false })
+        .limit(50);
+
+      if (!error && Array.isArray(rows) && rows.length > 0) {
+        const totalUsers = typeof exactCount === 'number' ? exactCount : rows.length;
+        if (totalEl) totalEl.innerText = String(totalUsers);
+
+        tbody.innerHTML = rows.map((r, i) => {
+          const rank = i + 1;
+          const uname = sanitizeUsername(r.username || '') || `Player_${String(r.id || '').slice(0, 6)}`;
+          const wins = Number(r.wins || 0);
+          const bal = Number(r.playable_balance || 0).toFixed(4);
+          const medal = rank === 1 ? '🥇 1' : rank === 2 ? '🥈 2' : rank === 3 ? '🥉 3' : String(rank);
+          const rowClass = rank <= 3 ? `top-${rank}` : '';
+          return `
+            <tr class="${rowClass}">
+              <td>${medal}</td>
+              <td><b>@${uname}</b></td>
+              <td style="color:#2ed573; font-weight:800;">${wins}</td>
+              <td>${bal} DOGE</td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      const fallbackEntries = [];
+      if (currentUser) {
+        fallbackEntries.push({
+          username: getDisplayUsername(currentUser, playerData),
+          wins: Math.max(Number(playerData?.wins || 0), Number(playerStats?.wins || 0)),
+          balance: Number(playerData?.playable_balance || 0)
+        });
+      }
+      if (totalEl) totalEl.innerText = String(fallbackEntries.length);
+
+      if (fallbackEntries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ccc;">No player records available yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = fallbackEntries.map((r, i) => `
+          <tr class="${i === 0 ? 'top-1' : ''}">
+            <td>${i === 0 ? '🥇 1' : (i + 1)}</td>
+            <td><b>@${r.username}</b></td>
+            <td style="color:#2ed573; font-weight:800;">${r.wins}</td>
+            <td>${r.balance.toFixed(4)} DOGE</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function closeLeaderboardModal() {
+      document.getElementById('leaderboardModal').style.display = 'none';
     }
 
     function switchInfoTab(tabKey) {
@@ -2011,6 +2586,7 @@ Message: ${body || '(No message typed)'}`;
     }, 60000);
 
     window.onload = async () => {
+      captureReferralFromUrl();
       mountAdBanner('homeAdBox');
       const { data: { session } } = await db.auth.getSession();
       if (session) {
@@ -2023,6 +2599,7 @@ Message: ${body || '(No message typed)'}`;
         document.getElementById('welcomeScreen').style.display = 'block';
       }
       loadPlayerStats();
+      refreshSquadAndFaucetHud();
       await fetchWellPool();
       drawBoard();
     };
@@ -2158,6 +2735,18 @@ Message: ${body || '(No message typed)'}`;
         document.getElementById('balance').innerText = Number(0).toFixed(8);
         document.getElementById('debt').innerText = Number(0).toFixed(4);
       }
+      refreshSquadAndFaucetHud();
+
+      const wellBtn = document.getElementById('wellOpenBtn');
+      if (wellBtn) {
+        if (Number(playerData.loan_debt || 0) > 0) {
+          wellBtn.innerText = '🔒 Doge Well';
+          wellBtn.title = 'Repay full loan debt before participating in Doge Well';
+        } else {
+          wellBtn.innerText = '🏊 Doge Well (1)';
+          wellBtn.title = 'Open Doge Well Pool & Donors';
+        }
+      }
     }
 
     async function fetchWellPool() {
@@ -2168,28 +2757,8 @@ Message: ${body || '(No message typed)'}`;
         poolCount = 3;
       }
       document.getElementById('poolCount').innerText = poolCount;
-    }
-
-    async function joinWellPool() {
-      if (!currentUser) return openAuthFromWelcome();
-      if (Number(playerData.playable_balance) < 1.0000) {
-        return alert("⚠️ You need at least 1.00 DOGE in your balance to join the Well Pool!");
-      }
-
-      const { data, error } = await db.rpc('join_doge_well');
-      if (error) return alert("Error: " + error.message);
-      if (!data.success) return alert(data.message);
-
-      poolCount = data.pool_count;
-      document.getElementById('poolCount').innerText = poolCount;
-
-      await loadPlayerWallet();
-
-      if (data.hit_target) {
-        alert("🎉 DOGE Well Target Reached (10/10)!\nYou won 10.00 DOGE!");
-      } else {
-        alert("✅ Successfully added 1 DOGE to Well Queue! Pool: " + poolCount + "/10");
-      }
+      const wellModalPoolText = document.getElementById('wellModalPoolText');
+      if (wellModalPoolText) wellModalPoolText.innerText = `${poolCount} / 10 DOGE`;
     }
 
     function clearFaucetTimer() {
@@ -2463,13 +3032,20 @@ Message: ${body || '(No message typed)'}`;
       }
 
       faucetCooldownUntil = Date.now() + FAUCET_COOLDOWN_MS;
+      const newClaimTotal = incrementFaucetClaimsCount();
       sfxMove(true);
       await loadPlayerWallet();
-      alert(`🪙 Faucet Claimed! +100 DogeSatoshi (${FAUCET_REWARD_DOGE.toFixed(8)} DOGE) added to your balance.`);
+      alert(`🪙 Faucet Claimed! +100 DogeSatoshi (${FAUCET_REWARD_DOGE.toFixed(8)} DOGE) added to your balance.\nFaucet Claims: ${newClaimTotal}/${REQUIRED_FAUCET_CLAIMS_FOR_LOAN} needed for loan.`);
     }
 
     async function takeLoan() {
       if (!currentUser) return openAuthFromWelcome();
+
+      const claimsCount = getFaucetClaimsCount();
+      if (claimsCount < REQUIRED_FAUCET_CLAIMS_FOR_LOAN) {
+        return openLoanGateModal(claimsCount);
+      }
+
       if (Number(playerData.playable_balance) >= 1.0000) {
         return alert("⚠️ Your balance is 1.00 DOGE or more! Loans are only for balance < 1.00 DOGE.");
       }
