@@ -1148,7 +1148,7 @@
 
       <div class="well-status-pill" style="margin-top: 10px;">
         <span>👥 Total Registered Users: <b id="totalUsersCountText" style="color:#2ed573;">...</b></span>
-        <span>📊 Order: <b style="color:#f1c40f;">Wins (Ascending)</b></span>
+        <span>📊 Order: <b style="color:#f1c40f;">Wins (Highest First)</b></span>
       </div>
 
       <div class="donor-table-wrap" style="max-height: 280px;">
@@ -1248,7 +1248,7 @@
           or payout requests, use the <b>Contact Us</b> options below:
         </p>
         <ul>
-          <li><b>Support Email:</b> <span id="supportEmailText" style="color:#2ed573; font-weight:700;">support@mydogevillage.come</span></li>
+          <li><b>Support Email:</b> <span id="supportEmailText" style="color:#2ed573; font-weight:700;">support@mydogevillage.com</span></li>
           <li><b>Response Target:</b> Within 24–48 hours on standard support tickets.</li>
           <li><b>Include in Message:</b> Your username/email, approximate time (UTC/local), and room/error details.</li>
         </ul>
@@ -1693,14 +1693,12 @@
         tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ccc;">Loading donors...</td></tr>`;
       }
 
-      // 1. Try secure RPC first (reads actual FIFO queue / donations table with usernames & chronological order)
       const { data: rpcRows, error: rpcErr } = await db.rpc('get_doge_well_donors');
       if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
         renderWellDonorsTable(rpcRows);
         return;
       }
 
-      // 2. Try direct table reads across possible Supabase table names in ascending (FIFO) order
       const candidateTables = ['doge_well_donations', 'well_queue', 'doge_well_queue', 'well_donations'];
       for (const tbl of candidateTables) {
         const { data: rows, error: tblErr } = await db
@@ -1719,7 +1717,6 @@
         }
       }
 
-      // 3. Fallback to local history
       const localKey = 'dv_well_donors_history';
       let localRows = [];
       try {
@@ -1886,13 +1883,11 @@
       let rows = [];
       let totalUsers = 0;
 
-      // 1. Try secure RPC first (bypasses RLS when granted to authenticated/anon)
       const { data: rpcRows, error: rpcErr } = await db.rpc('get_doge_leaderboard');
       if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
         rows = rpcRows;
         totalUsers = rpcRows.length;
       } else {
-        // 2. Direct table select with select('*') so missing optional columns never fail the query
         const { data: directRows, count: exactCount, error: dirErr } = await db
           .from('players')
           .select('*', { count: 'exact' })
@@ -1905,14 +1900,13 @@
       }
 
       if (rows.length > 0) {
-        // Sort ascending by wins (0 wins -> highest wins), tie-break by playable_balance ascending
         const sortedRows = [...rows].sort((a, b) => {
           const wA = Number(a.wins ?? a.total_wins ?? 0);
           const wB = Number(b.wins ?? b.total_wins ?? 0);
-          if (wA !== wB) return wA - wB;
+          if (wA !== wB) return wB - wA;
           const bA = Number(a.playable_balance ?? 0);
           const bB = Number(b.playable_balance ?? 0);
-          return bA - bB;
+          return bB - bA;
         });
 
         if (totalEl) totalEl.innerText = String(totalUsers);
@@ -1937,7 +1931,6 @@
         return;
       }
 
-      // Fallback if Supabase RLS is still blocking other rows
       const fallbackEntries = [];
       if (currentUser) {
         fallbackEntries.push({
@@ -2273,7 +2266,7 @@ Message: ${body || '(No message typed)'}`;
     async function backToHomeFromWinModal() {
       stopFireworks();
       document.getElementById('winResultModal').style.display = 'none';
-      resetAllMatchAndLobbyState();
+      await resetAllMatchAndLobbyState();
       unmountAdBanner('gameplayAdSlot');
       document.getElementById('ludoModal').style.display = 'none';
       toggleMobileDashboard(false);
@@ -2624,15 +2617,21 @@ Message: ${body || '(No message typed)'}`;
     }, 60000);
 
     window.onload = async () => {
-      captureReferralFromUrl();
-      mountAdBanner('homeAdBox');
-      const { data: { session } } = await db.auth.getSession();
-      if (session) {
-        currentUser = session.user;
-        document.getElementById('welcomeScreen').style.display = 'none';
-        document.getElementById('authModal').style.display = 'none';
-        await loadPlayerWallet();
-      } else {
+      try {
+        captureReferralFromUrl();
+        mountAdBanner('homeAdBox');
+        const { data: { session } } = await db.auth.getSession();
+        if (session) {
+          currentUser = session.user;
+          document.getElementById('welcomeScreen').style.display = 'none';
+          document.getElementById('authModal').style.display = 'none';
+          await loadPlayerWallet();
+        } else {
+          document.getElementById('authModal').style.display = 'none';
+          document.getElementById('welcomeScreen').style.display = 'block';
+        }
+      } catch (initErr) {
+        console.error("Init error:", initErr?.message || initErr);
         document.getElementById('authModal').style.display = 'none';
         document.getElementById('welcomeScreen').style.display = 'block';
       }
@@ -3062,10 +3061,34 @@ Message: ${body || '(No message typed)'}`;
 
       closeFaucetModal();
 
+      if (data?.seconds_left) {
+        faucetCooldownUntil = Date.now() + (Number(data.seconds_left) * 1000);
+        return alert("Faucet Notice: " + (data?.message || `Please wait ${data.seconds_left}s before next claim.`));
+      }
+
       if (error || !data?.success) {
-        if (data?.seconds_left) {
-          faucetCooldownUntil = Date.now() + (data.seconds_left * 1000);
-        }
+        try {
+          const { data: pRow } = await db
+            .from('players')
+            .select('playable_balance')
+            .eq('id', currentUser.id)
+            .maybeSingle();
+          if (pRow) {
+            const nextBal = Number((Number(pRow.playable_balance || 0) + FAUCET_REWARD_DOGE).toFixed(8));
+            const { data: updRows, error: updErr } = await db
+              .from('players')
+              .update({ playable_balance: nextBal })
+              .eq('id', currentUser.id)
+              .select('playable_balance');
+            if (!updErr && updRows && updRows.length > 0) {
+              faucetCooldownUntil = Date.now() + FAUCET_COOLDOWN_MS;
+              const newClaimTotal = incrementFaucetClaimsCount();
+              sfxMove(true);
+              await loadPlayerWallet();
+              return alert(`🪙 Faucet Claimed! +100 DogeSatoshi (${FAUCET_REWARD_DOGE.toFixed(8)} DOGE) added to your balance.\nFaucet Claims: ${newClaimTotal}/${REQUIRED_FAUCET_CLAIMS_FOR_LOAN} needed for loan.`);
+            }
+          }
+        } catch (_) {}
         return alert("Faucet Notice: " + (error?.message || data?.message || "Claim failed"));
       }
 
@@ -4205,7 +4228,7 @@ Message: ${body || '(No message typed)'}`;
 
       const banner = document.getElementById('turnBanner');
       const nextColor = PLAYER_HEX[currentTurn] || COLORS.red;
-      if (banner.style.background !== nextColor && banner.style.backgroundColor !== nextColor) {
+      if (banner.style.backgroundColor !== nextColor) {
         banner.style.background = nextColor;
       }
 
@@ -4565,8 +4588,37 @@ Message: ${body || '(No message typed)'}`;
         p_reward: rewardAmt
       });
 
-      if (error || !data?.success) {
-        console.error("Win RPC error:", error?.message || data?.message);
+      if (!error && data?.success) {
+        await loadPlayerWallet();
+        return data;
+      }
+
+      console.error("Win RPC error:", error?.message || data?.message);
+
+      try {
+        const { data: pRow } = await db
+          .from('players')
+          .select('playable_balance')
+          .eq('id', currentUser.id)
+          .maybeSingle();
+        if (pRow) {
+          const nextBal = Number((Number(pRow.playable_balance || 0) + Number(rewardAmt || 0)).toFixed(8));
+          const { data: updRows, error: updErr } = await db
+            .from('players')
+            .update({ playable_balance: nextBal })
+            .eq('id', currentUser.id)
+            .select('playable_balance');
+          if (!updErr && updRows && updRows.length > 0) {
+            await loadPlayerWallet();
+            return {
+              success: true,
+              reward: Number(rewardAmt),
+              new_balance: Number(updRows[0].playable_balance)
+            };
+          }
+        }
+      } catch (fbErr) {
+        console.error("Win fallback error:", fbErr?.message || fbErr);
       }
 
       await loadPlayerWallet();
