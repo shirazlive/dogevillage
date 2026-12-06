@@ -1870,6 +1870,24 @@
       }
     }
 
+    async function syncMyWinsToDatabase() {
+      if (!currentUser) return;
+      const localWins = Number(playerStats?.wins || 0);
+      const dbWins = Number(playerData?.wins || 0);
+      if (localWins <= dbWins) return;
+
+      try {
+        await db.rpc('sync_player_wins', { p_wins: localWins });
+      } catch (_) {}
+
+      try {
+        await db
+          .from('players')
+          .update({ wins: localWins })
+          .eq('id', currentUser.id);
+      } catch (_) {}
+    }
+
     async function openLeaderboardModal() {
       document.getElementById('leaderboardModal').style.display = 'flex';
       const totalEl = document.getElementById('totalUsersCountText');
@@ -1879,10 +1897,14 @@
         tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#ccc;">Loading leaderboard...</td></tr>`;
       }
 
+      if (currentUser) {
+        await syncMyWinsToDatabase();
+      }
+
       let rows = [];
       let totalUsers = 0;
 
-      // 1) Try SECURITY DEFINER RPC functions that bypass RLS self-row restrictions
+      // 1) Primary: SECURITY DEFINER RPC (reads all registered users from auth.users + public.players, bypassing RLS)
       const rpcCandidates = ['get_doge_leaderboard', 'get_leaderboard', 'get_all_players_leaderboard'];
       for (const rpcName of rpcCandidates) {
         const { data: rpcRows, error: rpcErr } = await db.rpc(rpcName);
@@ -1893,7 +1915,7 @@
         }
       }
 
-      // 2) Fallback to public leaderboard view or players table if RLS allows reading all rows
+      // 2) Secondary: direct table/view query if public SELECT policy exists
       if (rows.length === 0) {
         const viewCandidates = ['public_leaderboard', 'leaderboard_view', 'players'];
         for (const tbl of viewCandidates) {
@@ -1911,15 +1933,25 @@
       }
 
       if (rows.length > 0) {
-        // Deduplicate by user id / username if needed
         const dedupMap = new Map();
         for (const r of rows) {
           const rawName = (r.username || r.user_name || '').trim();
           const uname = sanitizeUsername(rawName) || rawName || `Player_${String(r.id || r.user_id || '').slice(0, 6)}`;
           const key = String(r.id || r.user_id || uname.toLowerCase());
-          const winsVal = Number(r.wins ?? r.total_wins ?? 0);
-          if (!dedupMap.has(key) || winsVal > Number(dedupMap.get(key).wins ?? dedupMap.get(key).total_wins ?? 0)) {
-            dedupMap.set(key, { ...r, _cleanName: uname, _wins: winsVal });
+
+          const isMe = currentUser && (
+            (r.id && String(r.id) === String(currentUser.id)) ||
+            (r.user_id && String(r.user_id) === String(currentUser.id)) ||
+            (uname.toLowerCase() === getDisplayUsername(currentUser, playerData).toLowerCase())
+          );
+
+          let winsVal = Number(r.wins ?? r.total_wins ?? 0);
+          if (isMe) {
+            winsVal = Math.max(winsVal, Number(playerData?.wins || 0), Number(playerStats?.wins || 0));
+          }
+
+          if (!dedupMap.has(key) || winsVal > dedupMap.get(key)._wins) {
+            dedupMap.set(key, { ...r, _cleanName: uname, _wins: winsVal, _isMe: Boolean(isMe) });
           }
         }
 
@@ -1932,26 +1964,19 @@
 
         tbody.innerHTML = sortedRows.map((r, i) => {
           const rank = i + 1;
-          const uname = r._cleanName;
-          const isMe = currentUser && (
-            (r.id && String(r.id) === String(currentUser.id)) ||
-            (r.user_id && String(r.user_id) === String(currentUser.id)) ||
-            (uname.toLowerCase() === getDisplayUsername(currentUser, playerData).toLowerCase())
-          );
-          const wins = Number(r._wins ?? (isMe ? (playerStats?.wins || 0) : 0));
-          const rowClass = isMe ? 'top-1' : '';
+          const rowClass = r._isMe ? 'top-1' : '';
           return `
             <tr class="${rowClass}">
               <td>${rank}</td>
-              <td><b>@${uname}</b>${isMe ? ' <span style="color:#f1c40f; font-size:10px;">(You)</span>' : ''}</td>
-              <td style="color:#2ed573; font-weight:800;">${wins}</td>
+              <td><b>@${r._cleanName}</b>${r._isMe ? ' <span style="color:#f1c40f; font-size:10px;">(You)</span>' : ''}</td>
+              <td style="color:#2ed573; font-weight:800;">${r._wins}</td>
             </tr>
           `;
         }).join('');
         return;
       }
 
-      // 3) If Supabase RLS still restricts SELECT on players to auth.uid() = id only, show current user + clear SQL hint
+      // 3) Fallback if RPC not yet created in Supabase
       const fallbackEntries = [];
       if (currentUser) {
         fallbackEntries.push({
@@ -1959,21 +1984,15 @@
           wins: Math.max(Number(playerData?.wins || 0), Number(playerStats?.wins || 0))
         });
       }
-      if (totalEl) totalEl.innerText = `${fallbackEntries.length} (RLS self-only)`;
+      if (totalEl) totalEl.innerText = String(fallbackEntries.length);
 
-      const rlsNoticeRow = `<tr><td colspan="3" style="text-align:center; color:#ffeaa7; font-size:10.5px; padding:8px;">⚠️ Supabase RLS abhi sirf apna record dikha raha hai. Sab users dikhane ke liye SQL Editor mein <code>get_doge_leaderboard()</code> RPC ya leaderboard read policy add karein.</td></tr>`;
-
-      if (fallbackEntries.length === 0) {
-        tbody.innerHTML = rlsNoticeRow;
-      } else {
-        tbody.innerHTML = fallbackEntries.map((r, i) => `
-          <tr class="top-1">
-            <td>${i + 1}</td>
-            <td><b>@${r.username}</b> <span style="color:#f1c40f; font-size:10px;">(You)</span></td>
-            <td style="color:#2ed573; font-weight:800;">${r.wins}</td>
-          </tr>
-        `).join('') + rlsNoticeRow;
-      }
+      tbody.innerHTML = fallbackEntries.map((r, i) => `
+        <tr class="top-1">
+          <td>${i + 1}</td>
+          <td><b>@${r.username}</b> <span style="color:#f1c40f; font-size:10px;">(You)</span></td>
+          <td style="color:#2ed573; font-weight:800;">${r.wins}</td>
+        </tr>
+      `).join('');
     }
 
     function closeLeaderboardModal() {
@@ -4663,6 +4682,7 @@ Message: ${body || '(No message typed)'}`;
         playerStats.wins += 1;
         playerStats.streak += 1;
         savePlayerStats();
+        await syncMyWinsToDatabase();
 
         const winRes = await creditWinnerBalance(finishedRoomId, rewardToCredit);
         const creditedAmt = winRes?.reward ? Number(winRes.reward) : rewardToCredit;
